@@ -49,6 +49,8 @@ npm run build        # regenerates src/theme/tokens.ts from tokens.json
 npm test             # Jest + React Native Testing Library
 ```
 
+The playground is also the public demo at https://raiburn.github.io/stylhero/. It's rebuilt and published (`npm run site`, `.github/workflows/pages.yml`) whenever `ui/` changes on `main`, so a component you add to the playground shows up there.
+
 CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
 
 **Generated files must be committed.** If you edit `tokens.json`, run `npm run build` in both packages and commit `ui/styles/`, `claude-design-system/` and `native/src/theme/tokens.ts`. CI fails if they're out of date. Don't edit those files by hand.
