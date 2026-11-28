@@ -4,6 +4,10 @@
   "description": "Stylhero design system for React Native: tokens, theming and accessible components",
   "license": "MIT",
   "author": "Oscar Ruíz",
+  "homepage": "https://github.com/raiburn/stylhero/tree/main/native#readme",
+  "bugs": {
+    "url": "https://github.com/raiburn/stylhero/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/raiburn/stylhero.git",
@@ -24,14 +28,19 @@
   "files": [
     "dist",
     "src",
-    "!src/**/__tests__"
+    "!src/**/__tests__",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "build": "npm run tokens && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
+    "check:pack": "npm pack --dry-run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -41,6 +50,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@react-native/babel-preset": "^0.88.1",
     "@react-native/jest-preset": "^0.88.1",
     "@testing-library/react-native": "^14.1.0",

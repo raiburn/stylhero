@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in @stylhero/ui or @stylhero/native doesn't work as documented.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@stylhero/ui"
+        - "@stylhero/native"
+        - tokens.json / generated styles
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: "DatePicker"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample, or a link to a repo or sandbox, helps most.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: React and framework versions (Next.js, Vite, Expo…), Tailwind version if used, browser or device, OS.
+      placeholder: "React 19.3, Next.js 16, Tailwind v4, Chrome 142 on Windows 11"
+    validations:
+      required: true
+  - type: checkboxes
+    id: a11y
+    attributes:
+      label: Accessibility
+      options:
+        - label: This is an accessibility problem (keyboard, screen reader, contrast, focus, touch targets…)
