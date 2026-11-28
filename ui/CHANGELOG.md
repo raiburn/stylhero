@@ -14,15 +14,30 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
-## 0.5.0 - 2026-10-31
+## 0.5.0 - 2026-11-28
+
+First release published to npm.
 
 ### Added
 
 - Components that render their own element now accept that element's HTML attributes (`id`, `style`, `data-*`, `aria-*`, event handlers…) and pass them to it: Accordion, AppBar, Avatar, AvatarGroup, Backdrop, BottomNav, the charts (BarChart, LineChart, ScatterChart, PieChart, Sparkline, Gauge), Chip, CountBadge, DataGrid, Dialog, Divider, Drawer, EmptyState, FieldSet (and RadioGroup/CheckboxGroup), ImageList, ListItem, MobileStepper, Modal, Pagination, Progress, ProgressCircle, Rating, SideNav, Skeleton, SpeedDial, Spinner, Stat, Stepper, TableOfContents, Tabs, Timeline, TransferList and TreeView. Your `style` is merged with the component's own, and your `onClick`/`onCancel`/`onKeyDown`/`onMouseLeave` run alongside the internal handlers. Before, these attributes were rejected by TypeScript and dropped at runtime.
+- New `ChoiceCard`: a radio or checkbox drawn as a selectable card.
+- `Button` takes `href` and renders a link styled as a button, through `LinkProvider`. `http(s)` links open in a new tab.
+- `Badge` has a `warning` tone.
+- `Card` takes `titleAs` to set the title's heading level (default `h3`).
+- `ToastProvider` takes `position`, and `toast()` shows a toast from outside components (fetch helpers, event handlers in non-React code).
+- New `line-strong` color token for control borders, at least 3:1 against every surface in both themes (WCAG 1.4.11). `line` stays for dividers. The token build now checks these pairs.
+- Tailwind v3 support: `@stylhero/ui/tailwind-preset` (generated from `tokens.json`), with setup docs. `@stylhero/ui/styles/*` is exported too.
+
+### Changed
+
+- Text inputs, selects and slider tracks use `line-strong` for their borders, so they're more visible than before.
+- `IconButton` with an internal `href` goes through `LinkProvider` (client-side navigation) instead of rendering a plain `<a>`.
 
 ### Fixed
 
 - `Calendar`, `DatePicker` and `DateRangePicker`: keyboard focus no longer gets lost when an arrow key or PageUp/PageDown moves to another month or onto a disabled day. Keyboard moves now skip disabled days, and the calendar opens on the nearest enabled day when today is disabled.
+- `LinkProvider` accepts any component (`ElementType`), so `next/link` typechecks with `@types/react` 18.
 
 ## 0.4.0 - 2026-10-30
 
