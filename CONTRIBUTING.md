@@ -1,0 +1,79 @@
+# Contributing to Stylhero
+
+Thanks for helping. Bug reports, fixes, docs improvements and new components are all welcome.
+
+## Before you start
+
+- **Bugs:** [open an issue](https://github.com/raiburn/stylhero/issues/new/choose) with the package, version and a small reproduction.
+- **New components or props:** open an issue first so we can agree on the API before you write it. Stylhero follows the Material UI component set (see the table in the [README](README.md#components)), but without `sx`, `styled()` or theme objects.
+- **Security problems:** don't open a public issue. See [SECURITY.md](SECURITY.md).
+- **Small fixes** (typos, docs, an obvious bug): just send a pull request.
+
+## The repo
+
+| Folder | What it is |
+| --- | --- |
+| `tokens.json` | The source of truth for colors, fonts, spacing, radii and shadows. Both packages generate their styles from it. |
+| `ui/` | `@stylhero/ui`, the React / Next.js package. |
+| `native/` | `@stylhero/native`, the React Native / Expo package. |
+| `claude-design-system/` | Generated from `tokens.json` by the `ui` build. Don't edit it by hand. |
+
+There is no root `package.json`: each package installs and runs on its own, so run commands from `ui/` or `native/`.
+
+## Setup
+
+You need Node.js 22 or newer. The `ui` tests also need Google Chrome (set `CHROME_PATH` if it isn't in the default location).
+
+```bash
+git clone https://github.com/raiburn/stylhero.git
+cd stylhero/ui        # or native
+npm install
+```
+
+## Checks to run before opening a pull request
+
+**`ui/`**
+
+```bash
+npm run typecheck    # src/ and the playground
+npm run build        # regenerates styles from tokens.json and checks contrast
+npm test             # builds the playground and runs the behavior tests in headless Chrome
+npm run playground   # optional: opens every component in your browser
+```
+
+**`native/`**
+
+```bash
+npm run typecheck
+npm run build        # regenerates src/theme/tokens.ts from tokens.json
+npm test             # Jest + React Native Testing Library
+```
+
+CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
+
+**Generated files must be committed.** If you edit `tokens.json`, run `npm run build` in both packages and commit `ui/styles/`, `claude-design-system/` and `native/src/theme/tokens.ts`. CI fails if they're out of date. Don't edit those files by hand.
+
+## Guidelines
+
+- **Accessibility is a requirement, not an extra.** Keyboard support, focus handling, ARIA roles and states, 44×44pt touch targets on native, and 4.5:1 text contrast (the token build checks it). Add a behavior test for new interactions in `ui/playground/test.mjs` or `native/__tests__/`.
+- **Accept HTML attributes.** A `ui` component that renders its own root element should take that element's attributes and pass them through, merging `className`, `style` and event handlers with its own (see `Alert` for the pattern).
+- **Use tokens**, not hard-coded colors or sizes. New colors go in `tokens.json` with a light and a dark value.
+- **Server components:** only mark a `ui` component `"use client"` if it needs state, effects or event handlers.
+- Keep pull requests focused: one fix or feature each.
+
+## Changesets
+
+If your change affects people using a package (a fix, a new prop, a breaking change), add a changeset in that package and commit it with your change:
+
+```bash
+cd ui                # or native
+npm run changeset    # pick patch or minor, then write a one-line summary for users
+```
+
+While the packages are 0.x, use **minor** for new features and for anything breaking, and start the summary of a breaking change with `**Breaking:**`. Docs-only and test-only changes don't need a changeset.
+
+The maintainer bundles changesets into releases; see [PUBLISHING.md](PUBLISHING.md).
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

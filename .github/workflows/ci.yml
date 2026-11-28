@@ -91,3 +91,6 @@ jobs:
 
       - name: Tests
         run: npm test
+
+      - name: Package contents
+        run: npm run check:pack

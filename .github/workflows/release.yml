@@ -1,12 +1,14 @@
 name: Release
 
-# Publishes @stylhero/ui when a version bump reaches main: if the version in
-# ui/package.json isn't on npm yet, publish it (with provenance), then tag it
-# and create a GitHub release from its CHANGELOG entry.
+# Publishes each package when a version bump reaches main: if the version in
+# <package>/package.json isn't on npm yet, publish it (with provenance), then
+# tag it and create a GitHub release from its CHANGELOG entry.
+#   @stylhero/ui      ui/      tags v1.2.3 (the "Latest" release on GitHub)
+#   @stylhero/native  native/  tags native-v1.2.3
 on:
   push:
     branches: [main]
-    paths: [ui/package.json]
+    paths: [ui/package.json, native/package.json]
   # rerun by hand, e.g. after a failed publish
   workflow_dispatch:
 
@@ -20,10 +22,25 @@ permissions:
 
 jobs:
   publish:
+    name: publish ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # one at a time, so the two jobs never race on tags or releases
+      max-parallel: 1
+      matrix:
+        include:
+          - dir: ui
+            name: "@stylhero/ui"
+            tag-prefix: v
+            latest: true
+          - dir: native
+            name: "@stylhero/native"
+            tag-prefix: native-v
+            latest: false
     defaults:
       run:
-        working-directory: ui
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v7
 
@@ -32,16 +49,16 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
 
       - name: Is this version already on npm?
         id: check
         run: |
           version=$(node -p "require('./package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if npm view "@stylhero/ui@$version" version > /dev/null 2>&1; then
+          if npm view "${{ matrix.name }}@$version" version > /dev/null 2>&1; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::@stylhero/ui@$version is already on npm, nothing to publish"
+            echo "::notice::${{ matrix.name }}@$version is already on npm, nothing to publish"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
@@ -53,21 +70,24 @@ jobs:
       - if: steps.check.outputs.published == 'false'
         run: npm ci
 
-      # prepublishOnly runs typecheck, build and the behavior tests first
+      # prepublishOnly runs the typecheck, build and tests first
       - name: Publish to npm
         if: steps.check.outputs.published == 'false'
         run: npm publish --provenance
         env:
           CHROME_PATH: /usr/bin/google-chrome
-          # only needed until trusted publishing is set up on npmjs.com
+          # Normally empty: packages publish through trusted publishing (OIDC).
+          # Only a package's very first publish needs a temporary NPM_TOKEN
+          # secret, because npm can't trust a package that doesn't exist yet.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Tag and create the GitHub release
         if: steps.check.outputs.published == 'false'
         run: |
-          tag="v${{ steps.check.outputs.version }}"
+          version="${{ steps.check.outputs.version }}"
+          tag="${{ matrix.tag-prefix }}$version"
           # the CHANGELOG section for this version, without its heading
-          awk -v v="${{ steps.check.outputs.version }}" '
+          awk -v v="$version" '
             $0 ~ "^## " v "( |$)" { on = 1; next }
             on && /^## / { exit }
             on { print }
@@ -75,7 +95,10 @@ jobs:
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "::notice::release $tag already exists"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$tag" --target "$GITHUB_SHA" \
+              --title "${{ matrix.name }} $version" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --latest=${{ matrix.latest }}
           fi
         env:
           GH_TOKEN: ${{ github.token }}

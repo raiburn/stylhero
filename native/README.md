@@ -7,7 +7,7 @@ Requires React 19 and React Native 0.78+. Card shadows use the `boxShadow` style
 ## Use it
 
 ```bash
-npm install ../path/to/stylhero/native
+npm install @stylhero/native
 ```
 
 ```tsx

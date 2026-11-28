@@ -1,5 +1,7 @@
 # Stylhero style library
 
+[![npm](https://img.shields.io/npm/v/@stylhero/ui?label=%40stylhero%2Fui)](https://www.npmjs.com/package/@stylhero/ui) [![CI](https://github.com/raiburn/stylhero/actions/workflows/ci.yml/badge.svg)](https://github.com/raiburn/stylhero/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/raiburn/stylhero)](LICENSE)
+
 One set of styles, used in two places:
 
 | Folder | What it is |
@@ -15,17 +17,12 @@ One set of styles, used in two places:
 
 ## Use it in a Next.js app
 
-1. Build the package once:
+1. Install it:
    ```bash
-   cd ui
-   npm install
-   npm run build
+   npm install @stylhero/ui
    ```
-2. In your app, install it from the folder (or publish it to npm later):
-   ```bash
-   npm install ../path/to/stylhero/ui
-   ```
-3. In `app/globals.css`:
+   Requires React 18 or newer.
+2. In `app/globals.css`:
    ```css
    /* with Tailwind v4 */
    @import "tailwindcss";
@@ -39,7 +36,7 @@ One set of styles, used in two places:
    /* optional page defaults (MUI's CssBaseline): body background, font, focus ring */
    @import "@stylhero/ui/base.css";
    ```
-4. Load the fonts in `app/layout.tsx`:
+3. Load the fonts in `app/layout.tsx`:
    ```tsx
    import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
    const sans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--next-font-sans" });
@@ -47,7 +44,7 @@ One set of styles, used in two places:
 
    <html className={`${sans.variable} ${mono.variable}`}>
    ```
-5. Use it:
+4. Use it:
    ```tsx
    import { Button, Card, Badge, Input } from "@stylhero/ui";
 
@@ -57,7 +54,7 @@ One set of styles, used in two places:
    </Card>
    ```
    With Tailwind you also get `bg-primary`, `text-ink`, `text-ink-muted`, `border-line`, `bg-surface-raised`, `font-display`, `shadow-card`, and so on.
-6. Recommended: in `next.config.ts`, let Next.js load only the components you import:
+5. Recommended: in `next.config.ts`, let Next.js load only the components you import:
    ```ts
    const nextConfig: NextConfig = { experimental: { optimizePackageImports: ["@stylhero/ui"] } };
    ```
@@ -194,18 +191,22 @@ Adding a color: add it to `color.tokens` with a light and dark value. It becomes
 
 ## Versioning
 
-`@stylhero/ui` follows [semantic versioning](https://semver.org). Every release is listed in [`ui/CHANGELOG.md`](ui/CHANGELOG.md).
+Both packages follow [semantic versioning](https://semver.org). Every release is listed in [`ui/CHANGELOG.md`](ui/CHANGELOG.md) and [`native/CHANGELOG.md`](native/CHANGELOG.md).
 
 While the package is in **0.x**, a minor version (0.5 → 0.6) may contain breaking changes. They are always listed in the changelog under **Changed** or **Removed**, so read those sections before upgrading. Patch versions (0.5.0 → 0.5.1) are always safe. Pin with `~0.5.0` if you want to accept only patches.
 
-Releases are managed with [Changesets](https://changesets.dev). When your change should show up in the next release, run this in `ui/` and commit the file it creates along with your change:
+Releases are managed with [Changesets](https://changesets.dev). When your change should show up in the next release, run this in the package you changed (`ui/` or `native/`) and commit the file it creates along with your change:
 
 ```bash
 cd ui
 npm run changeset      # pick patch/minor, write a one-line summary for users
 ```
 
-To cut a release (in `ui/`): `npx changeset status` shows what is pending, and `npm run version-packages` bumps `package.json` and writes the entries into `CHANGELOG.md`. Tidy the new entry into Added / Changed / Fixed / Removed and merge it to `main` in a pull request. GitHub Actions then publishes it to npm with provenance, tags it and creates a GitHub release. Details are in [`PUBLISHING.md`](PUBLISHING.md).
+To cut a release (in the package's folder): `npx changeset status` shows what is pending, and `npm run version-packages` bumps `package.json` and writes the entries into `CHANGELOG.md`. Tidy the new entry into Added / Changed / Fixed / Removed and merge it to `main` in a pull request. GitHub Actions then publishes it to npm with provenance, tags it and creates a GitHub release. Details are in [`PUBLISHING.md`](PUBLISHING.md).
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the checks to run and how releases work. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
