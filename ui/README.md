@@ -6,7 +6,7 @@ Stylhero design system for React: design tokens, a Tailwind v4 theme, plain CSS 
 
 **Look:** Ocean palette (navy `#173a7a`, sky `#3ba3e6`, lemon `#f5d23d`) · Plus Jakarta Sans · Lucide icons. Light and dark themes.
 
-Full documentation, component list and playground: https://github.com/raiburn/stylhero
+**[Live demo](https://raiburn.github.io/stylhero/)** of every component. Full documentation and the component list: https://github.com/raiburn/stylhero
 
 ## Install
 

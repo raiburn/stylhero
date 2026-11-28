@@ -5,3 +5,4 @@ dist/
 .DS_Store
 ui/playground/demo.js
 ui/playground/screenshots/
+ui/site/

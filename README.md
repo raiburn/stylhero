@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/@stylhero/ui?label=%40stylhero%2Fui)](https://www.npmjs.com/package/@stylhero/ui) [![CI](https://github.com/raiburn/stylhero/actions/workflows/ci.yml/badge.svg)](https://github.com/raiburn/stylhero/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/raiburn/stylhero)](LICENSE)
 
+**[Live demo](https://raiburn.github.io/stylhero/)**: every `@stylhero/ui` component on one page, running in your browser.
+
 One set of styles, used in two places:
 
 | Folder | What it is |
@@ -163,6 +165,7 @@ Then use `<Providers>{children}</Providers>` in `app/layout.tsx`.
 In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
+npm run site         # builds the public demo site into ui/site/ (minified, with an intro banner)
 npm test             # opens it in headless Chrome and checks 72 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
