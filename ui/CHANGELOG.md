@@ -14,6 +14,26 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.6.0 - 2026-11-29
+
+### Added
+
+- Theming: use Stylhero with your own brand. The new `stylhero-theme` command (`npx stylhero-theme`) has `init`, which writes a starter theme with every color, its light and dark value and what it's for, and `stylhero-theme theme.json -o theme.css`, which writes CSS that overrides only what you changed. It runs Stylhero's own checks first (valid colors; 4.5:1 text and 3:1 control-border contrast in light and dark) and writes nothing if one fails. `--check` only checks, for CI. The live demo has a theme picker with two example themes.
+- Stylhero's tokens are importable as `@stylhero/ui/tokens.json`.
+- Form library support (react-hook-form and others): `ref` on every form field that didn't take one: `Combobox`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `TimePicker`, `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating` and `FieldSet`. It points at the element that should receive focus (the text box, the field's button, or the checked/first option), so `setFocus` and "focus the first invalid field on submit" work, including on React 18.
+- `onBlur` on `Combobox`, `TimePicker`, the date pickers, `NumberInput` and `ToggleGroup`, for touched/blur validation.
+- `CheckboxGroup` takes `name` and submits each checked value in native forms.
+- README: sections on forms (which fields use `register` and which use `Controller`) and on theming.
+
+### Changed
+
+- A single-value `Combobox` with `name` now submits the option's value in native forms. It used to submit the visible label.
+- `AppBar` on phones (640px and narrower): the links move to their own full-width row below the logo and actions, and the bar grows from 64px to fit it. Wider screens are unchanged.
+
+### Fixed
+
+- `AppBar` links on phones were cut off with no sign they could scroll.
+
 ## 0.5.0 - 2026-11-28
 
 First release published to npm.
