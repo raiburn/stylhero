@@ -200,13 +200,48 @@ Without a form library, give fields a `name` and read them with `FormData` or a 
 
 The playground's "Forms with react-hook-form" section wires up every field this way, and `npm test` checks focus, validation, blur and values against it.
 
+### Your own brand (theming)
+
+Stylhero's colors, fonts, radii, spacing and shadows are CSS variables, so a theme is a small CSS file that overrides them. `stylhero-theme` writes that file from a JSON theme and runs the same checks as Stylhero's own palette first: every color must be valid, and every text and background pair must keep **4.5:1** contrast (control borders **3:1**) in light **and** dark. If anything fails, it says which pair and writes nothing.
+
+1. Start from Stylhero's values (every color, with what it's for):
+   ```bash
+   npx stylhero-theme init            # writes stylhero-theme.json
+   ```
+2. Change what you need. Remove the rest, or leave it: values that match the defaults aren't written out. A plain string applies to both themes.
+   ```json
+   {
+     "colors": {
+       "primary": { "light": "#6d28d9", "dark": "#a78bfa" },
+       "primary-hover": { "light": "#5b21b6", "dark": "#c4b5fd" },
+       "on-primary": { "dark": "#1e1035" }
+     },
+     "fonts": { "sans": "\"Inter\", system-ui, sans-serif" },
+     "radius": { "radius-md": "6px" }
+   }
+   ```
+3. Generate the CSS and load it **after** Stylhero's:
+   ```bash
+   npx stylhero-theme stylhero-theme.json -o app/stylhero-theme.css
+   ```
+   ```css
+   @import "tailwindcss";
+   @import "@stylhero/ui/tailwind.css";
+   @import "@stylhero/ui/components.css";
+   @import "./stylhero-theme.css";
+   ```
+
+The components, the Tailwind v4 classes and the Tailwind v3 preset all read the variables, so `bg-primary` follows your theme too. Fonts keep the `next/font` hook: load yours with `variable: "--next-font-sans"` and the theme picks it up. In CI, `npx stylhero-theme stylhero-theme.json --check` fails the build if a color change breaks contrast. Stylhero's own values are in `@stylhero/ui/tokens.json`.
+
+The [live demo](https://raiburn.github.io/stylhero/) has a theme picker with two themes made this way (`ui/playground/themes/`).
+
 ## Playground and tests
 
 In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public demo site into ui/site/ (minified, with an intro banner)
-npm test             # opens it in headless Chrome and checks 90 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
+npm test             # checks the theme tool, then opens the playground in headless Chrome and checks 91 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 

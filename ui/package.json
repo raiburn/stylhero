@@ -27,6 +27,9 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "stylhero-theme": "./theme/cli.mjs"
+  },
   "exports": {
     ".": {
       "import": {
@@ -42,6 +45,7 @@
     "./components.css": "./styles/components.css",
     "./tailwind.css": "./styles/tailwind.css",
     "./tailwind-preset": "./styles/tailwind-preset.cjs",
+    "./tokens.json": "./styles/tokens.json",
     "./styles/*": "./styles/*",
     "./base.css": "./styles/base.css",
     "./logo/*": "./logo/*"
@@ -49,6 +53,7 @@
   "files": [
     "dist",
     "styles",
+    "theme",
     "logo",
     "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md"
@@ -70,11 +75,12 @@
     "typecheck": "tsc --noEmit && tsc -p playground",
     "playground": "node playground/build.mjs",
     "site": "node playground/site.mjs",
-    "test": "node playground/build.mjs --no-open && node playground/test.mjs",
+    "test": "node --test test/theme.test.mjs && node playground/build.mjs --no-open && node playground/test.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "check:pack": "npm pack --dry-run",
-    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "test:theme": "node --test test/theme.test.mjs"
   },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",

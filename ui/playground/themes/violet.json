@@ -1,0 +1,12 @@
+{
+  "colors": {
+    "primary": { "light": "#6d28d9", "dark": "#a78bfa" },
+    "primary-hover": { "light": "#5b21b6", "dark": "#c4b5fd" },
+    "primary-soft": { "light": "#ede9fe", "dark": "#2e1065" },
+    "on-primary": { "light": "#ffffff", "dark": "#1e1035" },
+    "sky": { "light": "#c026d3", "dark": "#e879f9" },
+    "sky-soft": { "light": "#fae8ff", "dark": "#3b0764" }
+  },
+  "fonts": { "sans": "\"Inter\", \"Segoe UI\", system-ui, sans-serif", "display": "\"Inter\", \"Segoe UI\", system-ui, sans-serif" },
+  "radius": { "radius-sm": "4px", "radius-md": "6px", "radius-lg": "10px" }
+}

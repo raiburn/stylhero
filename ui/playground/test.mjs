@@ -2,7 +2,9 @@ import puppeteer from "puppeteer-core";
 // Clicks, types and tabs through the playground in headless Chrome and checks each component behaves.
 // npm test   (set CHROME_PATH if Chrome is not in the default Windows location)
 import { fileURLToPath } from "node:url";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { mergeTheme, themeCss } from "../theme/theme.mjs";
 
 const url = "file:///" + fileURLToPath(new URL("./index.html", import.meta.url)).replace(/\\/g, "/");
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--allow-file-access-from-files", ...(process.env.CI ? ["--no-sandbox"] : [])] });
@@ -439,6 +441,27 @@ await wait(100);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("No horizontal scroll at 390px", overflow <= 0, `overflow ${overflow}px`);
 await page.screenshot({ path: shots + "mobile.png", fullPage: true });
+
+// ---------- theming: CSS from stylhero-theme overrides the defaults in light and dark ----------
+{
+  const defaults = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "styles", "tokens.json"), "utf8"));
+  const theme = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "themes", "violet.json"), "utf8"));
+  const { tokens, errors: themeErrors } = mergeTheme(defaults, theme);
+  const { css } = themeCss(defaults, tokens);
+  // buttons animate background changes: read the final color, not one mid-transition
+  await page.addStyleTag({ content: ".sh-btn { transition: none !important; }" });
+  const primaryBg = () => page.$eval(".sh-btn--primary", (b) => getComputedStyle(b).backgroundColor);
+  const before = await primaryBg();
+  await page.evaluate((c) => { const s = document.createElement("style"); s.id = "test-theme"; s.textContent = c; document.head.append(s); }, css);
+  const light = await primaryBg();
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const dark = await primaryBg();
+  await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.getElementById("test-theme").remove(); });
+  const after = await primaryBg();
+  check("A stylhero-theme theme overrides the defaults in light and dark, and removing it restores them",
+    !themeErrors.length && light === "rgb(109, 40, 217)" && dark === "rgb(167, 139, 250)" && after === before && before !== light,
+    `default ${before}, light ${light}, dark ${dark}, removed ${after}`);
+}
 
 // on a small phone the AppBar's links get their own row instead of being cut off
 await page.setViewport({ width: 360, height: 780 });

@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { PAIRS, contrastErrors, validate, valueIn as valueInTheme } from "../theme/tokens-lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
@@ -19,53 +20,9 @@ const themes = tokens.color.themes.map((t) => t.id);
 const [baseTheme, ...otherThemes] = themes;
 const darkTheme = themes.find((t) => t === "dark");
 
-const valueIn = (token, theme) =>
-  typeof token.value === "string" ? token.value : token.value[theme] ?? token.value[baseTheme];
+const valueIn = (token, theme) => valueInTheme(tokens, token, theme);
 
-const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-for (const t of tokens.color.tokens) {
-  for (const theme of themes) {
-    const v = valueIn(t, theme);
-    if (!HEX.test(v)) errors.push(`color "${t.name}" (${theme}): "${v}" is not a hex color`);
-  }
-}
-const names = new Set();
-for (const family of ["color", "spacing", "radius", "shadow"]) {
-  for (const t of tokens[family]?.tokens ?? []) {
-    if (names.has(t.name)) errors.push(`token name "${t.name}" is used twice`);
-    names.add(t.name);
-  }
-}
-
-// ---------- contrast ----------
-// [foreground, background, minimum ratio]; checked in every theme.
-const PAIRS = [
-  ["ink", "surface", 4.5], ["ink", "surface-raised", 4.5],
-  ["ink-muted", "surface", 4.5], ["ink-muted", "surface-raised", 4.5],
-  ["on-primary", "primary", 4.5], ["on-primary", "primary-hover", 4.5],
-  ["primary", "surface-raised", 4.5], ["primary", "primary-soft", 4.5], ["primary", "sky-soft", 4.5],
-  ["accent-ink", "accent-soft", 4.5], ["success", "success-soft", 4.5], ["danger", "danger-soft", 4.5],
-  ["on-accent", "accent", 4.5], ["ink", "sky-soft", 4.5],
-  // non-text: control borders must stay visible (WCAG 1.4.11)
-  ["line-strong", "surface", 3], ["line-strong", "surface-raised", 3], ["line-strong", "surface-sunken", 3],
-  ["ink-muted", "surface-raised", 3, "control borders (checkbox, switch track)"],
-];
-const lum = (hex) => {
-  let h = hex.slice(1);
-  if (h.length <= 4) h = [...h].map((c) => c + c).join("");
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const byName = Object.fromEntries(tokens.color.tokens.map((t) => [t.name, t]));
-for (const [fg, bg, min] of PAIRS) {
-  if (!byName[fg] || !byName[bg]) continue;
-  for (const theme of themes) {
-    const r = ratio(valueIn(byName[fg], theme), valueIn(byName[bg], theme));
-    if (r < min) errors.push(`contrast ${fg} on ${bg} (${theme}) is ${r.toFixed(2)}:1, needs ${min}:1`);
-  }
-}
+errors.push(...validate(tokens), ...contrastErrors(tokens));
 
 if (errors.length) {
   console.error("tokens.json has problems:\n  - " + errors.join("\n  - "));
@@ -190,6 +147,8 @@ const preset = [
 writeFileSync(join(stylesDir, "tokens.css"), css);
 writeFileSync(join(stylesDir, "tailwind.css"), tw);
 writeFileSync(join(stylesDir, "tailwind-preset.cjs"), preset);
+// the defaults stylhero-theme merges a team's theme over (also importable as @stylhero/ui/tokens.json)
+copyFileSync(src, join(stylesDir, "tokens.json"));
 if (existsSync(dirname(mirror))) copyFileSync(src, mirror);
 
 console.log(
