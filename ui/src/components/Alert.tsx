@@ -15,6 +15,7 @@ export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   variant?: "soft" | "outlined" | "filled";
 };
 
+/** Message about the page or a task. `warning` and `danger` alerts are announced right away (role="alert"); the others are announced politely. */
 export function Alert({ tone = "info", title, icon, action, onClose, variant = "soft", className, children, ...props }: AlertProps) {
   const Icon = toneIcons[tone];
   return (

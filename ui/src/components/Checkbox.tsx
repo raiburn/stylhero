@@ -26,6 +26,7 @@ export type CheckboxProps = ChoiceProps & {
   /** Shows a dash: some, but not all, children are checked (e.g. "select all"). */
   indeterminate?: boolean;
 };
+/** Native checkbox with a label and hint. `indeterminate` shows a dash for a partly checked group. */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ indeterminate, ...props }, ref) => {
   const own = useRef<HTMLInputElement>(null);
   const merged = useMergeRefs([own, ref]);

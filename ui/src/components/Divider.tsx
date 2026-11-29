@@ -7,6 +7,7 @@ export type DividerProps = HTMLAttributes<HTMLElement> & {
   label?: ReactNode;
 };
 
+/** Horizontal or vertical separator line, with an optional label in the middle. */
 export function Divider({ orientation = "horizontal", label, className, ...props }: DividerProps) {
   if (label && orientation === "horizontal") {
     return (

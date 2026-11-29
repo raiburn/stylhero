@@ -10,6 +10,7 @@ export type EmptyStateProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   action?: ReactNode;
 };
 
+/** Placeholder for an empty list or search: an icon, a title, a short explanation and an action. */
 export function EmptyState({ icon, title, children, action, className, ...props }: EmptyStateProps) {
   return (
     <div className={cn("sh-empty", className)} {...props}>

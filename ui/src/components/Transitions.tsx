@@ -60,8 +60,13 @@ export function Transition({ in: show, children, effect = "fade", direction = "u
   );
 }
 
+/** Fades its children in and out. Shortcut for `<Transition effect="fade">`. */
 export const Fade = (p: Omit<TransitionProps, "effect">) => <Transition {...p} effect="fade" />;
+/** Scales and fades its children in from their origin. Shortcut for `<Transition effect="grow">`. */
 export const Grow = (p: Omit<TransitionProps, "effect">) => <Transition {...p} effect="grow" />;
+/** Zooms its children in from the center. Shortcut for `<Transition effect="zoom">`. */
 export const Zoom = (p: Omit<TransitionProps, "effect">) => <Transition {...p} effect="zoom" />;
+/** Slides its children in from `direction`. Shortcut for `<Transition effect="slide">`. */
 export const Slide = (p: Omit<TransitionProps, "effect">) => <Transition {...p} effect="slide" />;
+/** Expands and collapses its children's height. Shortcut for `<Transition effect="collapse">`. */
 export const Collapse = (p: Omit<TransitionProps, "effect">) => <Transition {...p} effect="collapse" />;

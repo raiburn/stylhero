@@ -11,6 +11,7 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & FieldP
   maxRows?: number;
 };
 
+/** Multi-line text field with a label, hint and error. `autoResize` grows it with its content, up to `maxRows`. */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ label, hint, error, id, className, autoResize, maxRows, onInput, ...props }, ref) => {
     const { fieldId, message, controlProps } = useField(id, { hint, error });

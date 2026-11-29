@@ -19,6 +19,7 @@ export type TabsProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & {
   variant?: "line" | "pills";
 };
 
+/** Tabs that switch between panels in place. Arrow keys move between tabs; only the selected tab is in the Tab order. */
 export function Tabs({ items, value, defaultValue, onValueChange, label, orientation = "horizontal", variant = "line", className, ...props }: TabsProps) {
   const [internal, setInternal] = useState(defaultValue ?? items.find((t) => !t.disabled)?.id);
   const selected = value ?? internal;
