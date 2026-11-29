@@ -381,6 +381,22 @@ const overflow = await page.evaluate(() => document.documentElement.scrollWidth 
 check("No horizontal scroll at 390px", overflow <= 0, `overflow ${overflow}px`);
 await page.screenshot({ path: shots + "mobile.png", fullPage: true });
 
+// on a small phone the AppBar's links get their own row instead of being cut off
+await page.setViewport({ width: 360, height: 780 });
+await wait(100);
+const appbar = await page.evaluate(() => {
+  const nav = document.querySelector(".sh-appbar__nav");
+  const navBox = nav.getBoundingClientRect();
+  const hidden = [...nav.querySelectorAll(".sh-appbar__link")]
+    .filter((a) => { const r = a.getBoundingClientRect(); return r.left < navBox.left - 0.5 || r.right > navBox.right + 0.5; })
+    .map((a) => a.textContent);
+  const logo = document.querySelector(".sh-appbar__logo").getBoundingClientRect();
+  return { hidden, navBelowLogo: navBox.top >= logo.bottom - 0.5 };
+});
+check("AppBar at 360px shows every link on its own row", appbar.hidden.length === 0 && appbar.navBelowLogo,
+  appbar.hidden.length ? `cut off: ${appbar.hidden.join(", ")}` : appbar.navBelowLogo ? "" : "links share the logo row");
+await page.screenshot({ path: shots + "mobile-360-appbar.png" });
+
 console.log(results.join("\n"));
 console.log(`\n${results.filter((r) => r.startsWith("PASS")).length}/${results.length} passed`);
 console.log(errors.length ? "Console:\n" + errors.join("\n") : "No console errors or warnings.");

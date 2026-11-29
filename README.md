@@ -166,7 +166,7 @@ In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public demo site into ui/site/ (minified, with an intro banner)
-npm test             # opens it in headless Chrome and checks 72 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
+npm test             # opens it in headless Chrome and checks 85 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 

@@ -18,7 +18,7 @@ export type AppBarProps = HTMLAttributes<HTMLElement> & {
   sticky?: boolean;
 };
 
-/** Top bar with logo, main links and actions. Links scroll sideways on phones. */
+/** Top bar with logo, main links and actions. On phones (640px and narrower) the links move to their own row below the logo. */
 export function AppBar({ logo, logoHref = "/", links, actions, sticky = true, className, ...props }: AppBarProps) {
   const LinkComp = useLinkComponent();
   return (
