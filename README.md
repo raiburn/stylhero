@@ -4,6 +4,8 @@
 
 **[Live demo](https://raiburn.github.io/stylhero/)**: every `@stylhero/ui` component on one page, running in your browser.
 
+**[Component docs](https://raiburn.github.io/stylhero/components/)**: a page per component with a live example and its code, the props (generated from the TypeScript source), and keyboard and screen reader notes.
+
 One set of styles, used in two places:
 
 | Folder | What it is |
@@ -240,8 +242,8 @@ The [live demo](https://raiburn.github.io/stylhero/) has a theme picker with two
 In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
-npm run site         # builds the public demo site into ui/site/ (minified, with an intro banner)
-npm test             # checks the theme tool, then opens the playground in headless Chrome and checks 91 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
+npm run site         # builds the public site into ui/site/: the demo and a page per component
+npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 91 behaviors (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 

@@ -44,6 +44,7 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLLIElement>, "title" | "onCli
   disabled?: boolean;
 };
 
+/** Row in a List: a title and description, with optional leading and trailing content. With `href` or `onClick` it's a link or button. */
 export function ListItem({ title, description, leading, trailing, href, onClick, selected, disabled, className, ...props }: ListItemProps) {
   const LinkComp = useLinkComponent();
   const body = (

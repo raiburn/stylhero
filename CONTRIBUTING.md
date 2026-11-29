@@ -35,9 +35,9 @@ npm install
 **`ui/`**
 
 ```bash
-npm run typecheck    # src/ and the playground
+npm run typecheck    # src/, the playground and the docs examples
 npm run build        # regenerates styles from tokens.json and checks contrast
-npm test             # builds the playground and runs the behavior tests in headless Chrome
+npm test             # builds the playground and runs the behavior tests in headless Chrome, then builds and checks the component pages
 npm run playground   # optional: opens every component in your browser
 ```
 
@@ -50,6 +50,8 @@ npm test             # Jest + React Native Testing Library
 ```
 
 The playground is also the public demo at https://raiburn.github.io/stylhero/. It's rebuilt and published (`npm run site`, `.github/workflows/pages.yml`) whenever `ui/` changes on `main`, so a component you add to the playground shows up there.
+
+**Component docs.** Each component's page (https://raiburn.github.io/stylhero/components/) is generated: its description and props come from the TypeScript source (`ui/docs/extract.mjs`), so a `/** JSDoc */` comment on the component and on each prop is the documentation. A new component also needs a short example in `ui/docs/examples.tsx` (named `<Component>Example`) and, if it's interactive, its keys and screen reader behavior in `ui/docs/notes.mjs`. `npm test` fails if a component has no description or example.
 
 CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
 

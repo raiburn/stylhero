@@ -24,6 +24,7 @@ export function pageRange(page: number, count: number, siblings = 1): Array<numb
   return [1, ...(start > 2 ? ["gap" as const] : []), ...middle, ...(end < count - 1 ? ["gap" as const] : []), count];
 }
 
+/** Page numbers with previous and next buttons. The current page is marked with aria-current. */
 export function Pagination({ page, count, onPageChange, siblings = 1, className, ...props }: PaginationProps) {
   return (
     <nav aria-label="Pagination" className={cn("sh-pagination", className)} {...props}>

@@ -15,6 +15,7 @@ export type TextProps = HTMLAttributes<HTMLElement> & {
   as?: ElementType;
 };
 
+/** Text in one of the type styles from tokens.json. Picks a matching element (h1, p, code…) unless you pass `as`. */
 export function Text({ variant = "body", tone, as, className, ...props }: TextProps) {
   const Tag = as ?? defaultTag[variant];
   return <Tag className={cn("sh-text", `sh-text--${variant}`, tone && `sh-text--${tone}`, className)} {...props} />;

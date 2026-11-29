@@ -17,6 +17,7 @@ function initials(name: string) {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
+/** Picture of a person or business. Without `src` it shows the initials of `name`. */
 export function Avatar({ name, src, size = "md", shape = "circle", className, children, ...props }: AvatarProps) {
   return (
     <span className={cn("sh-avatar", size !== "md" && `sh-avatar--${size}`, shape === "rounded" && "sh-avatar--rounded", className)} title={name} {...props}>

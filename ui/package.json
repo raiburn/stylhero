@@ -72,15 +72,16 @@
     "tokens:watch": "node --watch-path=../tokens.json scripts/build-tokens.mjs",
     "build": "npm run tokens && tsup && node scripts/fix-dist-imports.mjs",
     "dev": "tsup --watch --onSuccess \"node scripts/fix-dist-imports.mjs\"",
-    "typecheck": "tsc --noEmit && tsc -p playground",
+    "typecheck": "tsc --noEmit && tsc -p playground && tsc -p docs",
     "playground": "node playground/build.mjs",
     "site": "node playground/site.mjs",
-    "test": "node --test test/theme.test.mjs && node playground/build.mjs --no-open && node playground/test.mjs",
+    "test": "node --test test/theme.test.mjs test/docs.test.mjs && node playground/build.mjs --no-open && node playground/test.mjs && npm run test:docs",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "check:pack": "npm pack --dry-run",
     "prepublishOnly": "npm run typecheck && npm run build && npm test",
-    "test:theme": "node --test test/theme.test.mjs"
+    "test:theme": "node --test test/theme.test.mjs",
+    "test:docs": "node playground/site.mjs && node docs/check.mjs"
   },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",

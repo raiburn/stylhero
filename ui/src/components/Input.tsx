@@ -9,6 +9,7 @@ export type InputProps = InputHTMLAttributes<HTMLInputElement> & FieldProps & {
   end?: ReactNode;
 };
 
+/** Text field with a label, hint and error, and optional icons or text inside it (`start`, `end`). `ref` points at the input. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, hint, error, id, className, start, end, ...props }, ref) => {
     const { fieldId, message, controlProps } = useField(id, { hint, error });

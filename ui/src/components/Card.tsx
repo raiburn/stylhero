@@ -20,6 +20,7 @@ export type CardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p";
 };
 
+/** Content container with an optional title, action, media and footer. */
 export function Card({ title, subtitle, action, media, footer, variant = "elevated", titleAs: Title = "h3", className, children, ...props }: CardProps) {
   const header = title || subtitle || action;
   return (
