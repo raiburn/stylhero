@@ -98,7 +98,7 @@ check("Slider keyboard updates shown value", (await page.$eval(".sh-slider__labe
 // Toggle group
 const tg = await page.$$(".sh-toggle-group__item");
 await tg[1].click(); await wait(30);
-check("ToggleGroup single select", (await page.$$eval(".sh-toggle-group__item", (b) => b.map((x) => x.getAttribute("aria-pressed")).join())) === "false,true");
+check("ToggleGroup single select", (await page.$eval(".sh-toggle-group", (g) => [...g.querySelectorAll(".sh-toggle-group__item")].map((x) => x.getAttribute("aria-pressed")).join())) === "false,true");
 
 // Tabs (existing component)
 const tabs = await page.$$('[role="tab"]');
@@ -375,6 +375,65 @@ check("Inputs use the line-strong border (3:1 contrast)", inputBorder === "rgb(1
 await page.evaluate(() => window.scrollTo(0, 0)); await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]); await wait(400);
 await page.screenshot({ path: shots + "dark.png", fullPage: true });
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+// ---------- react-hook-form (playground/forms.tsx) ----------
+const rhfFields = ["city", "email", "notes", "size", "plan", "terms", "alerts", "guests", "volume", "visit", "stay", "pickup", "appointment", "reward", "channels", "view", "stars"];
+const unfocusable = await page.evaluate(async (names) => {
+  const missed = [];
+  for (const n of names) {
+    document.body.focus();
+    window.rhf.setFocus(n);
+    await new Promise((r) => setTimeout(r, 20));
+    const wrap = document.querySelector(`[data-rhf="${n}"]`);
+    if (!wrap || !wrap.contains(document.activeElement)) missed.push(n);
+  }
+  return missed;
+}, rhfFields);
+check("react-hook-form setFocus reaches every field", unfocusable.length === 0, unfocusable.length ? `no focus: ${unfocusable.join(", ")}` : `${rhfFields.length} fields`);
+
+await page.evaluate(() => {
+  window.rhf.reset();
+  // `register` fields register before Controller fields render, so fill them in:
+  // the first invalid field is then the first Controller one (the Combobox)
+  for (const [k, v] of [["email", "ana@example.com"], ["notes", "Window seat"], ["size", "s"], ["plan", "pro"], ["terms", true]]) window.rhf.setValue(k, v);
+  document.activeElement?.blur();
+});
+await page.click("#rhf-submit");
+await wait(150);
+const afterSubmit = await page.evaluate(() => ({
+  focusedField: document.activeElement?.closest("[data-rhf]")?.getAttribute("data-rhf"),
+  errors: Object.keys(window.rhf.formState.errors).sort().join(","),
+}));
+await page.evaluate(() => window.rhf.reset());
+await wait(50);
+check("react-hook-form: submitting empty focuses the first invalid field (Combobox)", afterSubmit.focusedField === "city",
+  `focused ${afterSubmit.focusedField}; errors ${afterSubmit.errors}`);
+
+await page.focus('[data-rhf="city"] input:not([type=hidden])');
+await page.keyboard.type("Nog"); await wait(80);
+await page.keyboard.press("Enter"); await wait(80);
+const city = await page.evaluate(() => ({
+  rhf: window.rhf.getValues("city"),
+  native: new FormData(document.getElementById("rhf-form")).get("city"),
+  shown: document.querySelector('[data-rhf="city"] input:not([type=hidden])').value,
+}));
+check("Combobox submits the option value, not its label (react-hook-form and native form)",
+  city.rhf === "nog" && city.native === "nog" && city.shown === "Nogales", JSON.stringify(city));
+
+await page.focus('[data-rhf="reward"] input[type=radio]');
+await page.focus('[data-rhf="email"] input');
+await page.focus('[data-rhf="visit"] button');
+await page.focus('[data-rhf="email"] input');
+await wait(80);
+const touched = await page.evaluate(() => window.rhfTouched);
+check("react-hook-form marks Controller fields touched on blur (RadioGroup, DatePicker)",
+  touched.includes("reward") && touched.includes("visit") && !touched.includes("stars"), `touched: ${touched.join(", ")}`);
+
+await page.click('[data-rhf="guests"] button[aria-label^="Increase"], [data-rhf="guests"] button:last-of-type');
+await wait(80);
+const guests = await page.evaluate(() => window.rhf.getValues("guests"));
+check("NumberInput + button updates the react-hook-form value", guests === 1, `guests ${guests}`);
+await page.evaluate(() => window.rhf.reset());
+
 await page.setViewport({ width: 390, height: 844 });
 await wait(100);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

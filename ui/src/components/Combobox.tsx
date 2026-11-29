@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useId, useRef, useState, type FocusEventHandler, type ReactNode } from "react";
 import {
   autoUpdate, flip, offset, size, useDismiss, useFloating, useInteractions, useListNavigation, useMergeRefs, useRole, FloatingPortal,
 } from "@floating-ui/react";
@@ -19,6 +19,8 @@ type ComboboxCommon = FieldProps & {
   name?: string;
   disabled?: boolean;
   className?: string;
+  /** Runs when the text box loses focus (react-hook-form's `field.onBlur`). */
+  onBlur?: FocusEventHandler<HTMLInputElement>;
 };
 type ComboboxSingle = ComboboxCommon & {
   multiple?: false;
@@ -38,9 +40,12 @@ export type ComboboxProps = ComboboxSingle | ComboboxMultiple;
 const normalize = (o: ComboboxOption | string): ComboboxOption => (typeof o === "string" ? { value: o, label: o } : o);
 const toList = (v: string | string[] | null | undefined) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
-/** Text input with a filtered list of options (MUI calls it Autocomplete). */
-export function Combobox(props: ComboboxProps) {
-  const { options: raw, placeholder, emptyText = "No matches", id, name, disabled, label, hint, error, className, multiple } = props;
+/**
+ * Text input with a filtered list of options (MUI calls it Autocomplete).
+ * `ref` points at the text box. With `name`, native forms submit the option values (not the labels).
+ */
+export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>((props, ref) => {
+  const { options: raw, placeholder, emptyText = "No matches", id, name, disabled, label, hint, error, className, multiple, onBlur } = props;
   const options = raw.map(normalize);
   const { fieldId, message, controlProps } = useField(id, { hint, error });
   const listId = useId();
@@ -80,6 +85,7 @@ export function Combobox(props: ComboboxProps) {
     ],
   });
   const wrapRefs = useMergeRefs([wrapRef, refs.setPositionReference]);
+  const inputRef = useMergeRefs([refs.setReference, ref]);
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
     useRole(context, { role: "listbox" }),
     useDismiss(context),
@@ -108,9 +114,8 @@ export function Combobox(props: ComboboxProps) {
     <input
       {...controlProps}
       {...getReferenceProps({
-        ref: refs.setReference,
+        ref: inputRef,
         className: multiple ? "sh-combobox__input" : "sh-input",
-        name: multiple ? undefined : name,
         disabled,
         placeholder: multiple && values.length ? undefined : placeholder,
         autoComplete: "off",
@@ -131,7 +136,7 @@ export function Combobox(props: ComboboxProps) {
           }
           if (multiple && e.key === "Backspace" && !query && values.length) commit(values.slice(0, -1));
         },
-        onBlur: () => setQuery(null),
+        onBlur: (e: React.FocusEvent<HTMLInputElement>) => { setQuery(null); onBlur?.(e); },
       })}
     />
   );
@@ -161,7 +166,10 @@ export function Combobox(props: ComboboxProps) {
           {input}
         </div>
       ) : (
-        <div className="sh-select-wrap sh-combobox">{input}</div>
+        <div className="sh-select-wrap sh-combobox">
+          {input}
+          {name && <input type="hidden" name={name} value={values[0] ?? ""} />}
+        </div>
       )}
       {open && (
         <FloatingPortal>
@@ -200,4 +208,5 @@ export function Combobox(props: ComboboxProps) {
       )}
     </Field>
   );
-}
+});
+Combobox.displayName = "Combobox";
