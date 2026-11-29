@@ -451,7 +451,11 @@ label.sh-rating__star { cursor: pointer; }
 .sh-appbar__link[aria-current="page"] { background: var(--primary-soft); color: var(--primary); }
 .sh-appbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; margin-left: auto; }
 .sh-appbar a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-@media (max-width: 640px) { .sh-appbar { gap: var(--space-3); } }
+/* phones: logo and actions on the first row, links on their own full-width row (still scrollable if there are many) */
+@media (max-width: 640px) {
+  .sh-appbar { flex-wrap: wrap; gap: var(--space-1) var(--space-3); height: auto; min-height: 64px; padding-block: var(--space-2); }
+  .sh-appbar__nav { order: 3; flex: 1 0 100%; }
+}
 
 .sh-sidenav { display: flex; flex-direction: column; gap: var(--space-4); box-sizing: border-box; width: 256px; height: 100%; padding: var(--space-4) var(--space-3); background: var(--surface-raised); color: var(--ink); border-right: 1px solid var(--line); font-family: var(--font-sans); }
 .sh-sidenav__header { padding: 4px var(--space-2); }
