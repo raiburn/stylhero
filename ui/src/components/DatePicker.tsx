@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, type FocusEventHandler, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import {
-  autoUpdate, flip, offset, shift, useClick, useDismiss, useFloating, useInteractions, useRole, FloatingFocusManager, FloatingPortal,
+  autoUpdate, flip, offset, shift, useClick, useDismiss, useFloating, useInteractions, useMergeRefs, useRole, FloatingFocusManager, FloatingPortal,
 } from "@floating-ui/react";
 import { cn } from "../cn";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "../icons";
@@ -180,25 +180,28 @@ type PickerBase = FieldProps & Omit<CalendarBase, "className"> & {
   /** Submits the value as YYYY-MM-DD (range: two fields, name[0] and name[1]). */
   name?: string;
   className?: string;
+  /** Runs when the field loses focus (react-hook-form's `field.onBlur`). */
+  onBlur?: FocusEventHandler<HTMLElement>;
 };
 
-function PickerShell({ text, placeholder, onClear, panel, open, setOpen, disabled, fieldId, controlProps, label, message, error, className, hidden }: {
+function PickerShell({ text, placeholder, onClear, panel, open, setOpen, disabled, fieldId, controlProps, label, message, error, className, hidden, buttonRef, onBlur }: {
   text: string | null; placeholder: string; onClear?: () => void; panel: ReactNode; open: boolean; setOpen: (o: boolean) => void;
   disabled?: boolean; fieldId: string; controlProps: Record<string, unknown>; label?: ReactNode; message?: ReactNode; error?: ReactNode;
-  className?: string; hidden: ReactNode;
+  className?: string; hidden: ReactNode; buttonRef?: Ref<HTMLButtonElement>; onBlur?: FocusEventHandler<HTMLElement>;
 }) {
   const { refs, floatingStyles, context } = useFloating({
     open, onOpenChange: setOpen, placement: "bottom-start", whileElementsMounted: autoUpdate,
     middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
   });
   const { getReferenceProps, getFloatingProps } = useInteractions([useClick(context), useDismiss(context), useRole(context, { role: "dialog" })]);
+  const triggerRef = useMergeRefs([refs.setReference, buttonRef]);
   return (
     <Field fieldId={fieldId} label={label} message={message} error={error} className={className}>
       <div className="sh-date-field">
         <button
           type="button"
           {...controlProps}
-          {...getReferenceProps({ ref: refs.setReference })}
+          {...getReferenceProps({ ref: triggerRef, onBlur })}
           disabled={disabled}
           className={cn("sh-input sh-date-field__button", !text && "sh-date-field__button--empty")}
         >
@@ -229,9 +232,9 @@ export type DatePickerProps = PickerBase & {
   onValueChange?: (d: Date | null) => void;
 };
 
-/** Field that opens a Calendar (MUI X's DatePicker). */
-export function DatePicker({ value, defaultValue = null, onValueChange, placeholder = "Pick a date", format = { dateStyle: "medium" }, clearable,
-  disabled, id, name, label, hint, error, className, ...cal }: DatePickerProps) {
+/** Field that opens a Calendar (MUI X's DatePicker). `ref` points at the field's button. */
+export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(({ value, defaultValue = null, onValueChange, placeholder = "Pick a date", format = { dateStyle: "medium" }, clearable,
+  disabled, id, name, label, hint, error, className, onBlur, ...cal }, ref) => {
   const { fieldId, message, controlProps } = useField(id, { hint, error });
   const [internal, setInternal] = useState(defaultValue);
   const current = value !== undefined ? value : internal;
@@ -252,10 +255,13 @@ export function DatePicker({ value, defaultValue = null, onValueChange, placehol
       error={error}
       className={className}
       hidden={name && <input type="hidden" name={name} value={current ? iso(current) : ""} />}
+      buttonRef={ref}
+      onBlur={onBlur}
       panel={<Calendar {...cal} autoFocus value={current} onValueChange={(d) => { set(d); setOpen(false); }} />}
     />
   );
-}
+});
+DatePicker.displayName = "DatePicker";
 
 export type DateRangePickerProps = PickerBase & {
   value?: DateRange;
@@ -265,9 +271,9 @@ export type DateRangePickerProps = PickerBase & {
   presets?: Array<{ label: string; range: [Date, Date] }>;
 };
 
-/** Pick a start and end date (MUI X Pro's DateRangePicker). */
-export function DateRangePicker({ value, defaultValue = [null, null], onValueChange, placeholder = "Pick dates", format = { dateStyle: "medium" }, clearable,
-  presets, disabled, id, name, label, hint, error, className, ...cal }: DateRangePickerProps) {
+/** Pick a start and end date (MUI X Pro's DateRangePicker). `ref` points at the field's button. */
+export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProps>(({ value, defaultValue = [null, null], onValueChange, placeholder = "Pick dates", format = { dateStyle: "medium" }, clearable,
+  presets, disabled, id, name, label, hint, error, className, onBlur, ...cal }, ref) => {
   const { fieldId, message, controlProps } = useField(id, { hint, error });
   const [internal, setInternal] = useState<DateRange>(defaultValue);
   const current = value ?? internal;
@@ -293,6 +299,8 @@ export function DateRangePicker({ value, defaultValue = [null, null], onValueCha
         <input type="hidden" name={`${name}[0]`} value={s ? iso(s) : ""} />
         <input type="hidden" name={`${name}[1]`} value={e ? iso(e) : ""} />
       </>}
+      buttonRef={ref}
+      onBlur={onBlur}
       panel={
         <div className="sh-date-range">
           {presets && (
@@ -307,7 +315,8 @@ export function DateRangePicker({ value, defaultValue = [null, null], onValueCha
       }
     />
   );
-}
+});
+DateRangePicker.displayName = "DateRangePicker";
 
 export type TimePickerProps = FieldProps & {
   /** "HH:mm", 24-hour. */
@@ -325,10 +334,12 @@ export type TimePickerProps = FieldProps & {
   id?: string;
   name?: string;
   className?: string;
+  /** Runs when the field loses focus (react-hook-form's `field.onBlur`). */
+  onBlur?: FocusEventHandler<HTMLInputElement>;
 };
 
-/** Pick a time from a list you can type to filter (MUI X's TimePicker). */
-export function TimePicker({ step = 30, min = "00:00", max = "23:59", locale, placeholder = "Pick a time", ...props }: TimePickerProps) {
+/** Pick a time from a list you can type to filter (MUI X's TimePicker). `ref` points at the text box. */
+export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(({ step = 30, min = "00:00", max = "23:59", locale, placeholder = "Pick a time", ...props }, ref) => {
   const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const fmt = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
   const options = [];
@@ -336,20 +347,25 @@ export function TimePicker({ step = 30, min = "00:00", max = "23:59", locale, pl
     const value = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     options.push({ value, label: fmt.format(new Date(2000, 0, 1, Math.floor(m / 60), m % 60)) });
   }
-  return <Combobox {...props} options={options} placeholder={placeholder} />;
-}
+  return <Combobox ref={ref} {...props} options={options} placeholder={placeholder} />;
+});
+TimePicker.displayName = "TimePicker";
 
 export type DateTimePickerProps = Omit<DatePickerProps, "format" | "clearable"> & { step?: number; minTime?: string; maxTime?: string };
 
-/** Date and time side by side, one Date value (MUI X's DateTimePicker). */
-export function DateTimePicker({ value, defaultValue = null, onValueChange, step, minTime, maxTime, label, hint, error, className, locale, disabled, ...cal }: DateTimePickerProps) {
+/** Date and time side by side, one Date value (MUI X's DateTimePicker). `ref` points at the date button. */
+export const DateTimePicker = forwardRef<HTMLButtonElement, DateTimePickerProps>(({ value, defaultValue = null, onValueChange, step, minTime, maxTime, label, hint, error, className, locale, disabled, onBlur, ...cal }, ref) => {
   const [internal, setInternal] = useState(defaultValue);
   const current = value !== undefined ? value : internal;
   const set = (d: Date | null) => { if (value === undefined) setInternal(d); onValueChange?.(d); };
   const time = current ? `${String(current.getHours()).padStart(2, "0")}:${String(current.getMinutes()).padStart(2, "0")}` : null;
   return (
-    <div className={cn("sh-datetime", className)}>
+    <div
+      className={cn("sh-datetime", className)}
+      onBlur={onBlur && ((e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur(e); })}
+    >
       <DatePicker
+        ref={ref}
         {...cal}
         label={label}
         hint={hint}
@@ -376,4 +392,5 @@ export function DateTimePicker({ value, defaultValue = null, onValueChange, step
       />
     </div>
   );
-}
+});
+DateTimePicker.displayName = "DateTimePicker";

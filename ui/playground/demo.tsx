@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import * as S from "../src/index";
 import { InfoIcon, StarIcon, CheckCircleIcon } from "../src/icons";
 import { More as MoreComponents } from "./more";
+import { Forms } from "./forms";
 
 const More = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg>
@@ -127,6 +128,7 @@ function App() {
         </S.Stack>
       </S.Container>
       <MoreComponents />
+      <Forms />
 
       <S.Dialog data-attrs="dialog" onClick={() => log("dialog-click")} open={dialog} onClose={() => setDialog(false)} title="Delete customer?" footer={<><S.Button variant="secondary" onClick={() => setDialog(false)}>Cancel</S.Button><S.Button variant="danger" onClick={() => setDialog(false)}>Delete</S.Button></>}>
         Ana Ruiz and her 8 stamps will be removed.

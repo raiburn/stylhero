@@ -89,6 +89,7 @@
     "puppeteer-core": "^23.11.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
     "tsup": "^8.3.5",
     "typescript": "^5.6.3"
   },
