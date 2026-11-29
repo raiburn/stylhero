@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type HTMLAttributes } from "react";
+import { forwardRef, useId, useState, type HTMLAttributes } from "react";
 import { cn } from "../cn";
 import { StarIcon } from "../icons";
 
@@ -17,8 +17,11 @@ export type RatingProps = Omit<HTMLAttributes<HTMLElement>, "defaultValue"> & {
   size?: "sm" | "md";
 };
 
-/** Star rating. The interactive version is a radio group, so arrow keys work. */
-export function Rating({ value, defaultValue = 0, onValueChange, max = 5, readOnly, label = "Rating", name, size = "md", className, onMouseLeave, ...props }: RatingProps) {
+/**
+ * Star rating. The interactive version is a radio group, so arrow keys work.
+ * `ref` points at the star that takes focus (the checked one, else the first); it is unset when `readOnly`.
+ */
+export const Rating = forwardRef<HTMLInputElement, RatingProps>(({ value, defaultValue = 0, onValueChange, max = 5, readOnly, label = "Rating", name, size = "md", className, onMouseLeave, ...props }, ref) => {
   const [internal, setInternal] = useState(defaultValue);
   const [hover, setHover] = useState<number | null>(null);
   const current = value ?? internal;
@@ -40,6 +43,7 @@ export function Rating({ value, defaultValue = 0, onValueChange, max = 5, readOn
       {stars.map((n) => (
         <label key={n} className={cn("sh-rating__star", n <= (hover ?? current) && "sh-rating__star--on")} onMouseEnter={() => setHover(n)}>
           <input
+            ref={n === (current >= 1 && current <= max ? current : 1) ? ref : undefined}
             type="radio"
             name={name ?? autoName}
             value={n}
@@ -55,4 +59,5 @@ export function Rating({ value, defaultValue = 0, onValueChange, max = 5, readOn
       ))}
     </div>
   );
-}
+});
+Rating.displayName = "Rating";

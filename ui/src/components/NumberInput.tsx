@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useState } from "react";
+import { forwardRef, useState, type FocusEvent } from "react";
 import { MinusIcon, PlusIcon } from "../icons";
 import { Field, useField, type FieldProps } from "./Field";
 
@@ -15,11 +15,13 @@ export type NumberInputProps = FieldProps & {
   name?: string;
   disabled?: boolean;
   className?: string;
+  /** Runs when the text box loses focus, after a typed value is committed (react-hook-form's `field.onBlur`). */
+  onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
 };
 
 /** Number field with − and + buttons (MUI Base's NumberInput). Arrow keys step; typing is clamped on blur. */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
-  ({ value, defaultValue = 0, onValueChange, min = -Infinity, max = Infinity, step = 1, id, name, disabled, label, hint, error, className }, ref) => {
+  ({ value, defaultValue = 0, onValueChange, min = -Infinity, max = Infinity, step = 1, id, name, disabled, label, hint, error, className, onBlur }, ref) => {
     const { fieldId, message, controlProps } = useField(id, { hint, error });
     const [internal, setInternal] = useState(defaultValue);
     const current = value ?? internal;
@@ -50,7 +52,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             disabled={disabled}
             value={draft ?? String(current)}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => draft !== null && commit(parseFloat(draft))}
+            onBlur={(e) => { if (draft !== null) commit(parseFloat(draft)); onBlur?.(e); }}
             onKeyDown={(e) => {
               if (e.key === "ArrowUp") { e.preventDefault(); commit(current + step); }
               if (e.key === "ArrowDown") { e.preventDefault(); commit(current - step); }

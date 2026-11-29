@@ -160,6 +160,46 @@ export function Providers({ children }: { children: React.ReactNode }) {
 ```
 Then use `<Providers>{children}</Providers>` in `app/layout.tsx`.
 
+### Forms (react-hook-form, native forms)
+
+Every form field takes a `ref` and puts it on the element that should receive focus, so form libraries can focus a field and move focus to the first invalid one on submit.
+
+| Field | With react-hook-form | `ref` points at |
+| --- | --- | --- |
+| Input, Textarea, Select, Checkbox, Radio, Switch | `{...register("name")}` | the native control |
+| Combobox, TimePicker | `Controller` | the text box |
+| DatePicker, DateRangePicker, DateTimePicker | `Controller` | the field's button |
+| NumberInput, Slider | `Controller` | the native input |
+| RadioGroup, Rating | `Controller` | the checked option, else the first enabled one |
+| CheckboxGroup, ToggleGroup | `Controller` | the first option that can take focus |
+
+Fields with a value of their own (a `Date`, a number, an array) use `value` / `onValueChange`, so wire them with `Controller` and pass `field.ref` and `field.onBlur` too:
+
+```tsx
+import { Controller, useForm } from "react-hook-form";
+import { Button, Combobox, DatePicker, Input } from "@stylhero/ui";
+
+const { register, control, handleSubmit, formState: { errors } } = useForm();
+
+<form onSubmit={handleSubmit(save)}>
+  <Input label="Email" error={errors.email?.message} {...register("email", { required: "Required" })} />
+  <Controller name="city" control={control} rules={{ required: "Required" }} render={({ field, fieldState }) => (
+    <Combobox ref={field.ref} name={field.name} value={field.value ?? null} onValueChange={field.onChange} onBlur={field.onBlur}
+      label="City" options={cities} error={fieldState.error?.message} />
+  )} />
+  <Controller name="visit" control={control} render={({ field }) => (
+    <DatePicker ref={field.ref} value={field.value ?? null} onValueChange={field.onChange} onBlur={field.onBlur} label="Visit date" />
+  )} />
+  <Button type="submit">Save</Button>
+</form>
+```
+
+React Hook Form focuses the first invalid field in the order fields registered, and `register` fields register before `Controller` fields render, so on a mixed form the `register` fields are checked first.
+
+Without a form library, give fields a `name` and read them with `FormData` or a server action. Combobox submits the option's **value** (not its label), multiple values as repeated fields; the date pickers submit `YYYY-MM-DD`; CheckboxGroup submits each checked value.
+
+The playground's "Forms with react-hook-form" section wires up every field this way, and `npm test` checks focus, validation, blur and values against it.
+
 ### Your own brand (theming)
 
 Stylhero's colors, fonts, radii, spacing and shadows are CSS variables, so a theme is a small CSS file that overrides them. `stylhero-theme` writes that file from a JSON theme and runs the same checks as Stylhero's own palette first: every color must be valid, and every text and background pair must keep **4.5:1** contrast (control borders **3:1**) in light **and** dark. If anything fails, it says which pair and writes nothing.
@@ -201,7 +241,7 @@ In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public demo site into ui/site/ (minified, with an intro banner)
-npm test             # checks the theme tool, then opens the playground in headless Chrome and checks 86 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
+npm test             # checks the theme tool, then opens the playground in headless Chrome and checks 91 behaviors: menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 
