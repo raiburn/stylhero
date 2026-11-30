@@ -31,7 +31,10 @@ test("props: types as written, defaults from destructuring, JSDoc descriptions",
   const prop = (c, p) => byName[c].props.find((x) => x.name === p);
   assert.equal(prop("Combobox", "emptyText").default, '"No matches"');
   assert.equal(prop("Combobox", "emptyText").description, "Shown when nothing matches.");
-  assert.equal(prop("Combobox", "options").required, true);
+  assert.equal(prop("Combobox", "options").required, false, "optional once loadOptions fetches them");
+  assert.equal(prop("Combobox", "loadOptions").type, "(query: string, signal: AbortSignal) => Promise<Array<ComboboxOption | string>>");
+  assert.equal(prop("Combobox", "debounceMs").default, "250");
+  assert.equal(prop("DataGrid", "virtualize").type, "boolean");
   assert.equal(prop("Combobox", "multiple").type, "boolean");
   assert.equal(prop("Combobox", "onValueChange").type, "((value: string | null) => void) | ((value: string[]) => void)");
   assert.equal(prop("DataGrid", "pageSize").default, "10");
@@ -53,7 +56,7 @@ test("types used by props are shown, one level of nesting included", () => {
 });
 
 test("example code shows its imports and helpers, not same-named locals", () => {
-  assert.match(sources.DataGrid, /^import \{ Badge, DataGrid, type GridColumn \} from "@stylhero\/ui";/);
+  assert.match(sources.DataGrid, /^import \{ Badge, DataGrid, Stack, type GridColumn \} from "@stylhero\/ui";/);
   assert.match(sources.DataGrid, /const parts: Part\[\]/);
   assert.ok(!sources.Combobox.includes("type Part"), "Combobox's own `parts` state isn't the DataGrid data");
   assert.match(sources.Fade, /^import \{ useState, type ReactNode \} from "react";/);

@@ -240,7 +240,7 @@ await page.keyboard.press("Enter"); await wait(40);
 check("TimePicker filters and picks", /8:30/.test(await page.$eval("#time", (e) => e.value)), await page.$eval("#time", (e) => e.value));
 
 // DataGrid
-const grid = M + ".sh-grid-table ";
+const grid = M + '[data-attrs="grid"] ';
 const bodyRows = () => page.$$eval(grid + "tbody tr", (r) => r.length);
 await center(grid);
 await page.type(grid + ".sh-grid-table__search input", "nog"); await wait(60);
@@ -265,6 +265,84 @@ await page.$$eval(".sh-popover .sh-check", (l) => l.find((x) => x.textContent ==
 const headers = await page.$$eval(grid + "thead th", (t) => t.map((x) => x.textContent.trim()).filter(Boolean));
 await page.keyboard.press("Escape"); await wait(60);
 check("DataGrid Columns hides a column", !headers.includes("City") && headers.includes("Name"), headers.join("|"));
+
+// Combobox with loadOptions (playground's fake API: 1-letter queries take 700ms, longer ones 150ms)
+const loads = async () => (await events()).filter((e) => e.startsWith("load:"));
+const optionTexts = () => page.$$eval(".sh-listbox [role=option]", (o) => o.map((x) => x.textContent));
+const listText = () => page.$eval(".sh-listbox", (l) => l.textContent).catch(() => null);
+const liveText = () => page.$eval("#remote-city", (i) => i.closest(".sh-field").querySelector('[role="status"]').textContent);
+await center("#remote-city");
+await page.evaluate(() => { window.events.length = 0; });
+await page.focus("#remote-city");
+await page.keyboard.type("her"); await wait(80);
+const whileLoading = { list: await listText(), busy: await page.$eval(".sh-listbox", (l) => l.getAttribute("aria-busy")), live: await liveText() };
+await wait(500);
+const herLoads = await loads();
+const herOptions = await optionTexts();
+check("Combobox loadOptions: waits for typing to pause, shows loading, then the results",
+  herLoads.join() === "load:her" && /Loading/.test(whileLoading.list) && whileLoading.busy === "true" && herOptions.length === 1 && herOptions[0].startsWith("Hermosillo"),
+  `${herLoads} | ${JSON.stringify(whileLoading)} | ${herOptions}`);
+check("Combobox loadOptions: the status is announced", (await liveText()) === "1 option" && /Loading/.test(whileLoading.live), await liveText());
+await page.keyboard.press("Enter"); await wait(80);
+check("Combobox loadOptions: Enter picks, the input shows the label", (await events()).includes("remote:hermosillo") && (await page.$eval("#remote-city", (i) => i.value)) === "Hermosillo");
+
+// a slow answer for "n" must not replace the newer answer for "no"
+await page.$eval("#remote-city", (i) => i.select());
+await page.keyboard.type("n"); await wait(350); // the "n" request is now in flight (700ms)
+await page.keyboard.type("o"); await wait(1100);
+const noOptions = await optionTexts();
+const raceEvents = await events();
+check("Combobox loadOptions: an out-of-date request is aborted and its answer ignored",
+  raceEvents.includes("load:n") && raceEvents.includes("abort:n") && noOptions.length > 0 && noOptions.every((t) => t.toLowerCase().includes("no")),
+  noOptions.join("|"));
+await page.keyboard.press("Escape"); await wait(80);
+check("Combobox loadOptions: the picked label stays after other results load", (await page.$eval("#remote-city", (i) => i.value)) === "Hermosillo", await page.$eval("#remote-city", (i) => i.value));
+
+await page.$eval("#remote-city", (i) => i.select());
+await page.keyboard.type("fail"); await wait(500);
+check("Combobox loadOptions: a failed load shows an error", /Couldn't load options/.test(await listText()), await listText());
+await page.keyboard.press("Escape"); await wait(60);
+
+// DataGrid virtualize: 10,000 rows, only the visible ones in the DOM
+const big = "#big-grid ";
+const wrap = big + ".sh-table-wrap";
+const rendered = () => page.$$eval(big + "tbody tr[aria-rowindex]", (r) => r.map((x) => ({ i: +x.getAttribute("aria-rowindex"), first: x.children[1].textContent })));
+await center(big);
+const r0 = await rendered();
+const geo = await page.$eval(wrap, (w) => ({ scroll: w.scrollHeight, client: w.clientHeight, count: w.querySelector("table").getAttribute("aria-rowcount") }));
+check("DataGrid virtualize: 10,000 rows, only the visible ones rendered", r0.length > 5 && r0.length < 50 && geo.count === "10001" && geo.scroll > 300000 && r0[0].i === 2,
+  `${r0.length} rows in the DOM, scrollHeight ${geo.scroll}`);
+await page.$eval(wrap, (w) => { w.scrollTop = w.scrollHeight; }); await wait(120);
+const rEnd = await rendered();
+const lastRow = await page.$eval(wrap, (w) => {
+  const rows = [...w.querySelectorAll("tbody tr[aria-rowindex]")];
+  const last = rows[rows.length - 1];
+  const a = last.getBoundingClientRect(), b = w.getBoundingClientRect();
+  return { text: last.children[1].textContent, visible: a.bottom <= b.bottom + 1 && a.top >= b.top };
+});
+check("DataGrid virtualize: scrolling to the end shows the last row", rEnd.length < 50 && rEnd[rEnd.length - 1].i === 10001 && lastRow.text === "Order 10000" && lastRow.visible,
+  `${JSON.stringify(lastRow)}, ${rEnd.length} rows`);
+await page.$eval(wrap, (w) => { w.scrollTop = 200000; }); await wait(120);
+const rMid = await rendered();
+const midOk = await page.$eval(wrap, (w) => {
+  const b = w.getBoundingClientRect();
+  const rows = [...w.querySelectorAll("tbody tr[aria-rowindex]")].filter((r) => { const a = r.getBoundingClientRect(); return a.bottom > b.top + 40 && a.top < b.bottom; });
+  return rows.length > 3 && rows.every((r, i, all) => i === 0 || +r.getAttribute("aria-rowindex") === +all[i - 1].getAttribute("aria-rowindex") + 1);
+});
+check("DataGrid virtualize: the middle of the list fills the view with consecutive rows", midOk && rMid[0].i > 3000, `first ${rMid[0].i}`);
+const sortTotal = await page.$$(big + "th .sh-grid-table__sort");
+await sortTotal[4].click(); await sortTotal[4].click(); await wait(100);
+await page.$eval(wrap, (w) => { w.scrollTop = 0; }); await wait(100);
+const topTotal = await page.$eval(big + "tbody tr[aria-rowindex] td:nth-child(6)", (t) => t.textContent);
+const maxTotal = await page.evaluate(() => "$" + Math.max(...Array.from({ length: 10000 }, (_, i) => 40 + ((i * 7919) % 4960))).toLocaleString("en-US"));
+check("DataGrid virtualize: sorting covers every row, not just the rendered ones", topTotal === maxTotal, `${topTotal} vs ${maxTotal}`);
+const t0 = Date.now();
+await page.click(big + "thead .sh-grid-table__check input"); await wait(50);
+const selMs = Date.now() - t0;
+check("DataGrid virtualize: select all selects all 10,000 rows", (await text(big + ".sh-grid-table__selected")) === "10000 selected" && (await events()).includes("bigsel:10000"), `${selMs}ms`);
+await page.type(big + ".sh-grid-table__search input", "order 999"); await wait(150);
+const found = await rendered();
+check("DataGrid virtualize: search filters all rows and returns to the top", found.length === 11 && found[0].i === 2 && (await page.$eval(wrap, (w) => w.scrollTop)) === 0, `${found.length} rows`);
 
 // TreeView keyboard
 await center(M + '[role="tree"]');

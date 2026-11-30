@@ -432,15 +432,25 @@ export function RatingExample() {
   );
 }
 
+// Stands in for a request to your API; aborting cancels it.
+const sonoraCities = ["Hermosillo", "Nogales", "Ciudad Obregón", "Guaymas", "Navojoa", "Caborca", "Agua Prieta", "Puerto Peñasco"];
+const searchCities = (query: string, signal: AbortSignal) =>
+  new Promise<string[]>((resolve) => {
+    const timer = setTimeout(() => resolve(sonoraCities.filter((c) => c.toLowerCase().includes(query.toLowerCase()))), 400);
+    signal.addEventListener("abort", () => clearTimeout(timer));
+  });
+
 export function ComboboxExample() {
   const [city, setCity] = useState<string | null>(null);
   const [parts, setParts] = useState<string[]>(["gpu"]);
+  const [remote, setRemote] = useState<string | null>(null);
   const cities = [{ value: "her", label: "Hermosillo" }, { value: "nog", label: "Nogales" }, { value: "obr", label: "Ciudad Obregón" }, { value: "gym", label: "Guaymas" }];
   return (
     <Stack gap={4}>
       <Combobox label="City" placeholder="Pick a city" options={cities} value={city} onValueChange={setCity} />
       <Combobox multiple label="Parts to upgrade" options={[{ value: "cpu", label: "CPU" }, { value: "gpu", label: "GPU" }, { value: "ram", label: "Memory" }]}
         value={parts} onValueChange={setParts} />
+      <Combobox label="City (from a server)" placeholder="Type to search" loadOptions={searchCities} value={remote} onValueChange={setRemote} />
     </Stack>
   );
 }
@@ -743,8 +753,27 @@ const columns: GridColumn<Part>[] = [
   { field: "price", header: "Price", numeric: true, format: (v) => `$${v}` },
 ];
 
+type Order = { id: string; order: string; items: number; total: number };
+const orders: Order[] = Array.from({ length: 5000 }, (_, i) => ({ id: String(i + 1), order: `#${10001 + i}`, items: 1 + (i % 7), total: 20 + ((i * 37) % 900) }));
+
 export function DataGridExample() {
-  return <DataGrid label="Parts" rows={parts} columns={columns} search checkboxSelection pageSize={0} exportFileName="parts" />;
+  return (
+    <Stack gap={6}>
+      <DataGrid label="Parts" rows={parts} columns={columns} search checkboxSelection pageSize={0} exportFileName="parts" />
+      <DataGrid<Order>
+        label="Orders (5,000 rows, virtualized)"
+        rows={orders}
+        virtualize
+        maxHeight={320}
+        search="Search orders"
+        columns={[
+          { field: "order", header: "Order" },
+          { field: "items", header: "Items", numeric: true },
+          { field: "total", header: "Total", numeric: true, format: (v) => `$${v}` },
+        ]}
+      />
+    </Stack>
+  );
 }
 
 // ---------- Charts ----------

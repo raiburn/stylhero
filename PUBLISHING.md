@@ -55,7 +55,7 @@ If the publish step fails (for example, a test failure, or a misconfigured trust
 
 1. `npm run typecheck`: `tsc --noEmit` over `src/` and the playground.
 2. `npm run build`: regenerates `styles/tokens.css` and `styles/tailwind.css` from `../tokens.json` (and fails if any text/background pair drops below 4.5:1 contrast), then builds `dist/` with tsup.
-3. `npm test`: runs the theme tool and docs tests, the 91 behavior checks in headless Chrome, and loads every component page of the site.
+3. `npm test`: runs the theme tool and docs tests, the 103 behavior checks in headless Chrome, and loads every component page of the site.
 
 For `@stylhero/native`: `npm run typecheck`, then `npm run build` (regenerates `src/theme/tokens.ts`, then `tsc` to `dist/`), then `npm test` (Jest).
 

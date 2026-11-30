@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../cn";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, SearchIcon } from "../icons";
 import { Button } from "./Button";
@@ -56,6 +56,14 @@ export type DataGridProps<T> = Omit<HTMLAttributes<HTMLDivElement>, "children"> 
   emptyText?: ReactNode;
   /** Scroll the body inside this height with a sticky header. */
   maxHeight?: number | string;
+  /**
+   * Only render the rows scrolled into view, for thousands of rows. Shows every row
+   * (no pages) in a body that scrolls inside `maxHeight` (480px if not set).
+   * Rows should all be the same height.
+   */
+  virtualize?: boolean;
+  /** With `virtualize`: row height in pixels. Measured from the first row when not set. */
+  rowHeight?: number;
   /** Accessible name. */
   label?: string;
 };
@@ -73,19 +81,51 @@ const compare = (a: unknown, b: unknown) => {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 };
 
-/** Table with sorting, search, selection, pagination, column hiding and CSV export (MUI X's DataGrid). */
+// useLayoutEffect warns during server rendering in React 18
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const OVERSCAN = 8;
+const ROW_GUESS = { compact: 37, standard: 49, comfortable: 57 };
+
+/**
+ * Table with sorting, search, selection, pagination, column hiding and CSV export (MUI X's DataGrid).
+ * Add `virtualize` for thousands of rows.
+ */
 export function DataGrid<T>({
   rows, columns, getRowId = (r) => String((r as { id: unknown }).id), search, checkboxSelection, selection, onSelectionChange,
   defaultSort = null, pageSize: pageSizeProp = 10, pageSizeOptions = [10, 25, 50], columnsButton, exportFileName, actions,
-  onRowClick, density = "standard", loading, emptyText = "No rows", maxHeight, label, className, ...props
+  onRowClick, density = "standard", loading, emptyText = "No rows", maxHeight, virtualize, rowHeight, label, className, ...props
 }: DataGridProps<T>) {
   const [sort, setSort] = useState<SortState>(defaultSort);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(pageSizeProp);
+  const [pageSizeState, setPageSize] = useState(pageSizeProp);
+  const pageSize = virtualize ? 0 : pageSizeState;
   const [hidden, setHidden] = useState(() => columns.filter((c) => c.hidden).map((c) => c.field));
   const [selInternal, setSelInternal] = useState<string[]>([]);
   const selected = selection ?? selInternal;
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+
+  // virtualization: which rows are scrolled into view
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ top: 0, height: 0 });
+  const [measured, setMeasured] = useState<number | null>(null);
+  const rowH = rowHeight ?? measured ?? ROW_GUESS[density];
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!virtualize || !el) return;
+    const update = () => setView((v) => (v.top === el.scrollTop && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight }));
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    return () => { el.removeEventListener("scroll", update); ro?.disconnect(); };
+  }, [virtualize]);
+  useIsoLayoutEffect(() => {
+    if (!virtualize || rowHeight) return;
+    const tr = scrollRef.current?.querySelector<HTMLElement>("tbody tr[aria-rowindex]");
+    const h = tr?.getBoundingClientRect().height;
+    if (h && Math.abs(h - (measured ?? 0)) > 0.5) setMeasured(h);
+  });
   const setSelected = (ids: string[]) => {
     if (selection === undefined) setSelInternal(ids);
     onSelectionChange?.(ids);
@@ -104,10 +144,19 @@ export function DataGrid<T>({
 
   const pages = pageSize > 0 ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1;
   const current = Math.min(page, pages);
-  const shown = pageSize > 0 ? filtered.slice((current - 1) * pageSize, current * pageSize) : filtered;
-  const shownIds = shown.map(getRowId);
-  const allOnPage = shownIds.length > 0 && shownIds.every((id) => selected.includes(id));
-  const someOnPage = shownIds.some((id) => selected.includes(id));
+  const pageStart = pageSize > 0 ? (current - 1) * pageSize : 0;
+  const pageRows = pageSize > 0 ? filtered.slice(pageStart, current * pageSize) : filtered;
+  // with virtualize, only the rows in view (plus a few either side) are rendered
+  const first = virtualize ? Math.max(0, Math.floor(view.top / rowH) - OVERSCAN) : 0;
+  const last = virtualize ? Math.min(filtered.length, Math.ceil((view.top + (view.height || 480)) / rowH) + OVERSCAN) : pageRows.length;
+  const shown = virtualize ? filtered.slice(first, last) : pageRows;
+  const shownIds = useMemo(() => pageRows.map(getRowId), [pageRows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allOnPage = shownIds.length > 0 && shownIds.every((id) => selectedSet.has(id));
+  const pageIdSet = new Set(shownIds);
+  const someOnPage = !allOnPage && shownIds.some((id) => selectedSet.has(id));
+  const colSpan = cols.length + (checkboxSelection ? 1 : 0);
+  const spacer = (rowsTall: number, key: string) =>
+    rowsTall > 0 && <tr key={key} className="sh-grid-table__spacer" aria-hidden="true"><td colSpan={colSpan} style={{ height: rowsTall * rowH }} /></tr>;
 
   const cycleSort = (field: string) =>
     setSort((s) => (s?.field !== field ? { field, direction: "asc" } : s.direction === "asc" ? { field, direction: "desc" } : null));
@@ -135,7 +184,7 @@ export function DataGrid<T>({
               placeholder={typeof search === "string" ? search : "Search"}
               start={<SearchIcon />}
               value={query}
-              onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+              onChange={(e) => { setQuery(e.target.value); setPage(1); if (scrollRef.current) scrollRef.current.scrollTop = 0; }}
             />
           )}
           {checkboxSelection && selected.length > 0 && (
@@ -160,18 +209,18 @@ export function DataGrid<T>({
           </div>
         </div>
       )}
-      <div className="sh-table-wrap" style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}>
+      <div ref={scrollRef} className="sh-table-wrap" style={maxHeight || virtualize ? { maxHeight: maxHeight ?? 480, overflowY: "auto" } : undefined}>
         <table className="sh-table" aria-label={label} aria-busy={loading || undefined} aria-rowcount={filtered.length + 1}>
           <thead>
-            <tr>
+            <tr aria-rowindex={1}>
               {checkboxSelection && (
                 <th className="sh-grid-table__check">
                   <Checkbox
-                    label={<span className="sh-visually-hidden">Select all rows on this page</span>}
+                    label={<span className="sh-visually-hidden">{pageSize > 0 ? "Select all rows on this page" : "Select all rows"}</span>}
                     checked={allOnPage}
                     indeterminate={!allOnPage && someOnPage}
                     disabled={!shownIds.length}
-                    onChange={() => setSelected(allOnPage ? selected.filter((id) => !shownIds.includes(id)) : [...new Set([...selected, ...shownIds])])}
+                    onChange={() => setSelected(allOnPage ? selected.filter((id) => !pageIdSet.has(id)) : [...new Set([...selected, ...shownIds])])}
                   />
                 </th>
               )}
@@ -200,18 +249,21 @@ export function DataGrid<T>({
             {loading && !rows.length ? (
               Array.from({ length: 3 }, (_, i) => (
                 <tr key={i}>
-                  <td colSpan={cols.length + (checkboxSelection ? 1 : 0)}><span className="sh-skeleton sh-skeleton--text" /></td>
+                  <td colSpan={colSpan}><span className="sh-skeleton sh-skeleton--text" /></td>
                 </tr>
               ))
             ) : shown.length === 0 ? (
-              <tr><td className="sh-grid-table__empty" colSpan={cols.length + (checkboxSelection ? 1 : 0)}>{query ? `No rows match "${query}"` : emptyText}</td></tr>
+              <tr><td className="sh-grid-table__empty" colSpan={colSpan}>{query ? `No rows match "${query}"` : emptyText}</td></tr>
             ) : (
-              shown.map((r) => {
+              <>
+              {spacer(first, "before")}
+              {shown.map((r, i) => {
                 const id = getRowId(r);
-                const isSel = selected.includes(id);
+                const isSel = selectedSet.has(id);
                 return (
                   <tr
                     key={id}
+                    aria-rowindex={pageStart + first + i + 2}
                     aria-selected={checkboxSelection ? isSel : undefined}
                     className={cn(isSel && "sh-grid-table__row--selected", onRowClick && "sh-grid-table__row--click")}
                     onClick={onRowClick ? (e) => { if (!(e.target as HTMLElement).closest("input,button,a")) onRowClick(r); } : undefined}
@@ -230,7 +282,9 @@ export function DataGrid<T>({
                     ))}
                   </tr>
                 );
-              })
+              })}
+              {virtualize && spacer(filtered.length - last, "after")}
+              </>
             )}
           </tbody>
         </table>
