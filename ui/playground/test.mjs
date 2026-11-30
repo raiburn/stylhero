@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { mergeTheme, themeCss } from "../theme/theme.mjs";
+import { createRequire } from "node:module";
 
 const url = "file:///" + fileURLToPath(new URL("./index.html", import.meta.url)).replace(/\\/g, "/");
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--allow-file-access-from-files", ...(process.env.CI ? ["--no-sandbox"] : [])] });
@@ -25,6 +26,19 @@ const center = (sel) => page.$eval(sel, (e) => e.scrollIntoView({ block: "center
 const active = () => page.evaluate(() => document.activeElement?.textContent?.trim() || document.activeElement?.getAttribute("aria-label") || document.activeElement?.tagName);
 
 await page.screenshot({ path: shots + "light.png", fullPage: true });
+
+// axe: no WCAG 2.1 A/AA problems on the whole playground, light and dark (transitions off so colors are final)
+await page.addScriptTag({ path: createRequire(import.meta.url).resolve("axe-core/axe.min.js") });
+await page.evaluate(() => document.head.insertAdjacentHTML("beforeend", '<style id="no-transitions">*, *::before, *::after { transition: none !important; }</style>'));
+for (const mode of ["light", "dark"]) {
+  const found = await page.evaluate(async (m) => {
+    document.documentElement.dataset.theme = m;
+    const r = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"], resultTypes: ["violations"] });
+    return r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`);
+  }, mode);
+  check(`axe finds no WCAG 2.1 A/AA problems on the playground (${mode})`, !found.length, found.join(" | "));
+}
+await page.evaluate(() => { delete document.documentElement.dataset.theme; document.getElementById("no-transitions").remove(); });
 
 // Tooltip
 await page.hover("#help"); await wait(450);

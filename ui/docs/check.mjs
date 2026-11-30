@@ -1,8 +1,10 @@
 // Opens every component page of the built site in headless Chrome and checks that
-// its live example renders with no errors, and that pages fit a phone screen.
+// its live example renders with no errors, that pages fit a phone screen, and that
+// axe finds no WCAG 2.1 A/AA problems in light or dark mode.
 //   npm run site && node docs/check.mjs [--shots]   (part of npm run test:docs)
 import puppeteer from "puppeteer-core";
 import { readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -12,6 +14,22 @@ const dir = join(ui, "site", "components");
 const shots = process.argv.includes("--shots");
 const shotDir = join(ui, "playground", "screenshots", "docs");
 if (shots) await mkdir(shotDir, { recursive: true });
+
+const axeSource = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+// Runs axe on the page; returns one line per problem: rule, impact, and the elements it hit.
+const axe = async (mode) => {
+  await page.evaluate((m) => {
+    // colors transition for 0.15s; measure the final colors, not a mix of the two themes
+    if (!document.getElementById("no-transitions")) document.head.insertAdjacentHTML("beforeend", '<style id="no-transitions">*, *::before, *::after { transition: none !important; }</style>');
+    document.documentElement.dataset.theme = m;
+  }, mode);
+  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ path: axeSource });
+  const violations = await page.evaluate(async () => {
+    const r = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"], resultTypes: ["violations"] });
+    return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
+  });
+  return violations.map((v) => `axe (${mode}) ${v.id} [${v.impact}]: ${v.help} — ${v.targets.join(", ")}`);
+};
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -45,6 +63,8 @@ for (const file of files) {
     const noProps = await page.$eval("#props", (h) => h.parentElement.textContent.includes("No props of its own") || h.parentElement.textContent.includes("Every <svg>") || h.parentElement.textContent.includes("svg"));
     if (!rows && !noProps) fail(file, "empty props table");
   }
+  for (const mode of ["light", "dark"]) for (const p of await axe(mode)) fail(file, p);
+  await page.evaluate(() => { delete document.documentElement.dataset.theme; });
   await page.setViewport({ width: 375, height: 800 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 0) fail(file, `${overflow}px wider than a 375px screen`);

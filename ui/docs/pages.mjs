@@ -207,7 +207,7 @@ export async function writeComponentPages({ out, version, themes }) {
 
     <section aria-labelledby="example"><h2 id="example">Example</h2>
       <div class="docs-example"><div id="example-root" data-example="${esc(c.name)}"></div></div>
-      ${code ? `<details class="docs-source" open><summary>Code</summary><pre class="docs-code"><code>${esc(code)}</code></pre></details>` : ""}
+      ${code ? `<details class="docs-source" open><summary>Code</summary><pre class="docs-code" tabindex="0" aria-label="Example code"><code>${esc(code)}</code></pre></details>` : ""}
     </section>
 
     <section aria-labelledby="props"><h2 id="props">Props</h2>
@@ -216,7 +216,7 @@ export async function writeComponentPages({ out, version, themes }) {
     </section>
     ${c.types.length ? `
     <section aria-labelledby="types"><h2 id="types">Types</h2>
-      <pre class="docs-code"><code>${esc(c.types.map((t) => t.source).join("\n\n"))}</code></pre>
+      <pre class="docs-code" tabindex="0" aria-label="Type definitions"><code>${esc(c.types.map((t) => t.source).join("\n\n"))}</code></pre>
     </section>` : ""}
     ${n.keyboard ? `
     <section aria-labelledby="keyboard"><h2 id="keyboard">Keyboard</h2>

@@ -272,7 +272,8 @@ In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public site into ui/site/: the demo and a page per component
-npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 108 behaviors (including right-to-left) (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
+npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 110 behaviors (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts, right-to-left...), then loads every component page; axe scans the playground and every page for accessibility problems in light and dark
+npm run size         # bundle size of typical imports (minified + gzip) against the limits in size-budget.json
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 
