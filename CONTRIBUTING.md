@@ -53,6 +53,8 @@ The playground is also the public demo at https://raiburn.github.io/stylhero/. I
 
 **Component docs.** Each component's page (https://raiburn.github.io/stylhero/components/) is generated: its description and props come from the TypeScript source (`ui/docs/extract.mjs`), so a `/** JSDoc */` comment on the component and on each prop is the documentation. A new component also needs a short example in `ui/docs/examples.tsx` (named `<Component>Example`) and, if it's interactive, its keys and screen reader behavior in `ui/docs/notes.mjs`. `npm test` fails if a component has no description or example.
 
+**Right-to-left.** Write sides in `components.css` as logical properties (`margin-inline-start`, `padding-inline`, `inset-inline-end`, `border-inline-end`, `text-align: start`), multiply sideways `translateX` by `var(--sh-dir, 1)`, and give "next"/"back" icons the `sh-flip-rtl` class. Arrow-key handlers that move left or right should swap them when `isRtl()` (`ui/src/dir.ts`) is true. `npm test` fails on physical left/right CSS.
+
 CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
 
 **Generated files must be committed.** If you edit `tokens.json`, run `npm run build` in both packages and commit `ui/styles/`, `claude-design-system/` and `native/src/theme/tokens.ts`. CI fails if they're out of date. Don't edit those files by hand.

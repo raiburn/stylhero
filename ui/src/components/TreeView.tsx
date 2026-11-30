@@ -2,6 +2,7 @@
 
 import { useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../cn";
+import { isRtl } from "../dir";
 import { ChevronRightIcon } from "../icons";
 
 export type TreeItem = { id: string; label: ReactNode; icon?: ReactNode; children?: TreeItem[]; disabled?: boolean };
@@ -60,8 +61,9 @@ export function TreeView({ items, expanded: expProp, defaultExpanded = [], onExp
     const key = e.key;
     if (key === "ArrowDown" && visible[i + 1]) focus(visible[i + 1].item.id);
     else if (key === "ArrowUp" && visible[i - 1]) focus(visible[i - 1].item.id);
-    else if (key === "ArrowRight") { if (hasKids && !open) toggle(item.id); else if (hasKids) focus(item.children![0].id); }
-    else if (key === "ArrowLeft") { if (hasKids && open) toggle(item.id); else if (parent) focus(parent); }
+    const [expand, collapse] = isRtl(e.currentTarget as Element) ? ["ArrowLeft", "ArrowRight"] : ["ArrowRight", "ArrowLeft"];
+    if (key === expand) { if (hasKids && !open) toggle(item.id); else if (hasKids) focus(item.children![0].id); }
+    else if (key === collapse) { if (hasKids && open) toggle(item.id); else if (parent) focus(parent); }
     else if (key === "Home") focus(visible[0].item.id);
     else if (key === "End") focus(visible[visible.length - 1].item.id);
     else if (key === "Enter" || key === " ") { select(item); if (hasKids && key === "Enter") toggle(item.id); }
@@ -92,10 +94,10 @@ export function TreeView({ items, expanded: expProp, defaultExpanded = [], onExp
         >
           <div
             className={cn("sh-tree__row", selected === item.id && "sh-tree__row--selected")}
-            style={{ paddingLeft: 8 + depth * 20 }}
+            style={{ paddingInlineStart: 8 + depth * 20 }}
             onClick={() => { select(item); if (hasKids) toggle(item.id); setFocused(item.id); }}
           >
-            <span className={cn("sh-tree__chevron", open && "sh-tree__chevron--open")}>{hasKids && <ChevronRightIcon />}</span>
+            <span className={cn("sh-tree__chevron", open && "sh-tree__chevron--open")}>{hasKids && <ChevronRightIcon className="sh-flip-rtl" />}</span>
             {item.icon && <span className="sh-tree__icon">{item.icon}</span>}
             <span className="sh-tree__label">{item.label}</span>
           </div>

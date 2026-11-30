@@ -63,11 +63,11 @@ export function TransferList({ items, value, defaultValue = [], onValueChange, t
       <div className="sh-transfer__moves">
         <button type="button" className="sh-icon-btn sh-icon-btn--secondary sh-icon-btn--sm" aria-label="Move selected right" disabled={!leftChecked.length}
           onClick={() => { commit([...chosen, ...leftChecked]); setChecked((c) => c.filter((v) => !leftChecked.includes(v))); }}>
-          <ChevronRightIcon />
+          <ChevronRightIcon className="sh-flip-rtl" />
         </button>
         <button type="button" className="sh-icon-btn sh-icon-btn--secondary sh-icon-btn--sm" aria-label="Move selected left" disabled={!rightChecked.length}
           onClick={() => { commit(chosen.filter((v) => !rightChecked.includes(v))); setChecked((c) => c.filter((v) => !rightChecked.includes(v))); }}>
-          <ChevronLeftIcon />
+          <ChevronLeftIcon className="sh-flip-rtl" />
         </button>
       </div>
       <Pane title={titles[1]} items={right} checked={checked} toggle={toggle} setAll={setAll(right)} />

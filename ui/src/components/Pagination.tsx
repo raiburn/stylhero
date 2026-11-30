@@ -29,7 +29,7 @@ export function Pagination({ page, count, onPageChange, siblings = 1, className,
   return (
     <nav aria-label="Pagination" className={cn("sh-pagination", className)} {...props}>
       <button type="button" className="sh-pagination__item" aria-label="Previous page" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-        <ChevronLeftIcon />
+        <ChevronLeftIcon className="sh-flip-rtl" />
       </button>
       {pageRange(page, count, siblings).map((p, i) =>
         p === "gap" ? (
@@ -48,7 +48,7 @@ export function Pagination({ page, count, onPageChange, siblings = 1, className,
         )
       )}
       <button type="button" className="sh-pagination__item" aria-label="Next page" disabled={page >= count} onClick={() => onPageChange(page + 1)}>
-        <ChevronRightIcon />
+        <ChevronRightIcon className="sh-flip-rtl" />
       </button>
     </nav>
   );

@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../cn";
+import { isRtl } from "../dir";
 
 export type TabItem = { id: string; label: ReactNode; content: ReactNode; disabled?: boolean };
 
@@ -35,7 +36,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, orienta
   const onKeyDown = (e: KeyboardEvent) => {
     const enabled = items.filter((t) => !t.disabled);
     const i = enabled.findIndex((t) => t.id === selected);
-    const [prev, next] = vertical ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+    const [prev, next] = vertical ? ["ArrowUp", "ArrowDown"] : isRtl(e.currentTarget as Element) ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
     const to =
       e.key === next ? (i + 1) % enabled.length :
       e.key === prev ? (i - 1 + enabled.length) % enabled.length :

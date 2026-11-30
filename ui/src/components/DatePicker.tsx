@@ -5,6 +5,7 @@ import {
   autoUpdate, flip, offset, shift, useClick, useDismiss, useFloating, useInteractions, useMergeRefs, useRole, FloatingFocusManager, FloatingPortal,
 } from "@floating-ui/react";
 import { cn } from "../cn";
+import { isRtl } from "../dir";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "../icons";
 import { Combobox } from "./Combobox";
 import { Field, useField, type FieldProps } from "./Field";
@@ -92,8 +93,10 @@ export function Calendar(props: CalendarProps) {
   const onKeyDown = (e: KeyboardEvent) => {
     const k = e.key;
     const dow = (focus.getDay() - weekStartsOn + 7) % 7;
+    // in right-to-left text the week runs right to left, so ArrowLeft is the next day
+    const back = isRtl(e.currentTarget as Element) ? -1 : 1;
     const to =
-      k === "ArrowLeft" ? addDays(focus, -1) : k === "ArrowRight" ? addDays(focus, 1) :
+      k === "ArrowLeft" ? addDays(focus, -back) : k === "ArrowRight" ? addDays(focus, back) :
       k === "ArrowUp" ? addDays(focus, -7) : k === "ArrowDown" ? addDays(focus, 7) :
       k === "Home" ? addDays(focus, -dow) : k === "End" ? addDays(focus, 6 - dow) :
       k === "PageUp" ? addMonths(focus, e.shiftKey ? -12 : -1) : k === "PageDown" ? addMonths(focus, e.shiftKey ? 12 : 1) : null;
@@ -111,9 +114,9 @@ export function Calendar(props: CalendarProps) {
   return (
     <div className={cn("sh-calendar", className)}>
       <div className="sh-calendar__head">
-        <button type="button" className="sh-icon-btn sh-icon-btn--sm" aria-label="Previous month" onClick={() => setFocus(addMonths(focus, -1))}><ChevronLeftIcon /></button>
+        <button type="button" className="sh-icon-btn sh-icon-btn--sm" aria-label="Previous month" onClick={() => setFocus(addMonths(focus, -1))}><ChevronLeftIcon className="sh-flip-rtl" /></button>
         <span id={titleId} className="sh-calendar__title" aria-live="polite">{title}</span>
-        <button type="button" className="sh-icon-btn sh-icon-btn--sm" aria-label="Next month" onClick={() => setFocus(addMonths(focus, 1))}><ChevronRightIcon /></button>
+        <button type="button" className="sh-icon-btn sh-icon-btn--sm" aria-label="Next month" onClick={() => setFocus(addMonths(focus, 1))}><ChevronRightIcon className="sh-flip-rtl" /></button>
       </div>
       <table ref={gridRef} role="grid" aria-labelledby={titleId} className="sh-calendar__grid" onKeyDown={onKeyDown} onMouseLeave={() => setHover(null)}>
         <thead>
