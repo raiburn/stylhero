@@ -7,6 +7,12 @@ export type ChipProps = {
   children: string;
   /** Makes it a filter chip that toggles: pass the current state and an `onPress`. */
   selected?: boolean;
+  /**
+   * How a selectable chip is announced. Default: a button that is "selected".
+   * "checkbox" for chips where several can be picked ("Fortnite, checkbox, checked"),
+   * "radio" for chips where only one can (budget presets).
+   */
+  selectionRole?: "checkbox" | "radio";
   onPress?: () => void;
   /** Shows a remove button, e.g. for an applied filter or a tag. */
   onRemove?: () => void;
@@ -22,7 +28,7 @@ const HEIGHT = 32;
 const SLOP = 6; // 32 + 2 × 6 = 44pt touch target
 
 /** Compact filter, choice or tag. Selected chips are announced as selected. */
-export function Chip({ children, selected, onPress, onRemove, removeLabel, icon, disabled, testID, style }: ChipProps) {
+export function Chip({ children, selected, selectionRole, onPress, onRemove, removeLabel, icon, disabled, testID, style }: ChipProps) {
   const theme = useTheme();
   const on = Boolean(selected);
   const fg = on ? theme.colors.primary : theme.colors.ink;
@@ -87,9 +93,13 @@ export function Chip({ children, selected, onPress, onRemove, removeLabel, icon,
     const press = (
       <Pressable
         testID={onRemove ? undefined : testID}
-        accessibilityRole="button"
+        accessibilityRole={selectionRole ?? "button"}
         accessibilityLabel={children}
-        accessibilityState={{ selected: selected === undefined ? undefined : on, disabled: Boolean(disabled) }}
+        accessibilityState={
+          selectionRole
+            ? { checked: on, disabled: Boolean(disabled) }
+            : { selected: selected === undefined ? undefined : on, disabled: Boolean(disabled) }
+        }
         disabled={disabled}
         onPress={onPress}
         hitSlop={SLOP}
