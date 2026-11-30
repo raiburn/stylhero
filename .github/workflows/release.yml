@@ -73,7 +73,18 @@ jobs:
       # prepublishOnly runs the typecheck, build and tests first
       - name: Publish to npm
         if: steps.check.outputs.published == 'false'
-        run: npm publish --provenance
+        # Two runs can overlap (e.g. a release PR and another merge right after it), and
+        # npm takes a minute to list a new version. If the other run already published
+        # this version, npm refuses with "Cannot publish over"; that's success, not failure.
+        run: |
+          set +e
+          npm publish --provenance 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ] && grep -q "Cannot publish over" "$RUNNER_TEMP/publish.log"; then
+            echo "::notice::${{ matrix.name }}@${{ steps.check.outputs.version }} was already published by another run"
+            exit 0
+          fi
+          exit "$status"
         env:
           CHROME_PATH: /usr/bin/google-chrome
           # Normally empty: packages publish through trusted publishing (OIDC).
