@@ -61,7 +61,11 @@ export const notes = {
       ["Esc", "Closes the list"],
       ["Backspace", "With `multiple` and an empty text box, removes the last chip"],
     ],
-    a11y: ["Follows the ARIA combobox pattern: the text box has `aria-autocomplete=\"list\"`, and the highlighted option is announced while focus stays in the text box.", fieldA11y],
+    a11y: [
+      "Follows the ARIA combobox pattern: the text box has `aria-autocomplete=\"list\"`, and the highlighted option is announced while focus stays in the text box.",
+      "With `loadOptions`, a status message announces \"Loading…\", the number of options found, or the error; the list has `aria-busy` while it loads.",
+      fieldA11y,
+    ],
   },
   NumberInput: {
     keyboard: [["ArrowUp / ArrowDown", "Add / subtract `step`"], ["Enter", "Commits what you typed (also on blur)"]],
@@ -119,7 +123,7 @@ export const notes = {
   },
   DataGrid: {
     keyboard: [["Tab", "Moves through the toolbar, sortable headers, checkboxes and pagination"], ["Enter / Space", "Sorts by the focused header"]],
-    a11y: ["A real `<table>` with `aria-sort` on sorted columns and `aria-rowcount` for the filtered total. Give it a `label`.", "With `checkboxSelection`, the selected count is announced through a status message. `loading` sets `aria-busy`."],
+    a11y: ["A real `<table>` with `aria-sort` on sorted columns and `aria-rowcount` for the filtered total. Give it a `label`.", "With `checkboxSelection`, the selected count is announced through a status message. `loading` sets `aria-busy`.", "Every row has `aria-rowindex`, so with pages or `virtualize` screen readers still say which row of the total it is."],
   },
   Pagination: { keyboard: [["Tab", "Moves between the page buttons"], ["Enter / Space", "Goes to the page"]], a11y: ["A labelled `<nav>`; the current page has `aria-current=\"page\"`."] },
   Stepper: { keyboard: [["Enter / Space", "With `onStepClick`, goes to that step"]], a11y: ["An ordered list; the active step has `aria-current=\"step\"`."] },

@@ -99,7 +99,7 @@ Dark mode follows the OS. Force a theme with `<html data-theme="dark">` or `data
 | Layout | Container, Stack, Grid, Box, Paper, Divider, ImageList, Masonry | Container, Stack, Grid, Box, Paper, Divider, ImageList, Lab Masonry |
 | Type | Text, Link | Typography, Link |
 | Actions | Button (`loading`, `size="lg"`, `fullWidth`), IconButton, ButtonGroup, Fab, SpeedDial | Button, LoadingButton, IconButton, ButtonGroup, Fab, SpeedDial |
-| Forms | Input (`start`/`end` adornments), Textarea (`autoResize`), Select, Combobox (`multiple`), NumberInput, Checkbox (`indeterminate`), Radio, RadioGroup, CheckboxGroup, FieldSet, Switch, Slider, Rating, ToggleGroup, Chip, TransferList | TextField, InputAdornment, TextareaAutosize, Select, Autocomplete, NumberInput, Checkbox, Radio, RadioGroup, FormGroup/FormControl, Switch, Slider, Rating, ToggleButtonGroup, Chip, Transfer List |
+| Forms | Input (`start`/`end` adornments), Textarea (`autoResize`), Select, Combobox (`multiple`, `loadOptions`), NumberInput, Checkbox (`indeterminate`), Radio, RadioGroup, CheckboxGroup, FieldSet, Switch, Slider, Rating, ToggleGroup, Chip, TransferList | TextField, InputAdornment, TextareaAutosize, Select, Autocomplete, NumberInput, Checkbox, Radio, RadioGroup, FormGroup/FormControl, Switch, Slider, Rating, ToggleButtonGroup, Chip, Transfer List |
 | Dates | Calendar, DatePicker, DateRangePicker, TimePicker, DateTimePicker | MUI X DateCalendar, DatePicker, DateRangePicker (Pro), TimePicker, DateTimePicker |
 | Overlays | Dialog, Drawer, Modal, Backdrop, Popover, Menu, Tooltip, Toast (`useToast`), Snackbar | Dialog, Drawer, Modal, Backdrop, Popover/Popper, Menu, Tooltip, Snackbar |
 | Navigation | AppBar, SideNav, BottomNav, Tabs (`vertical`, `pills`), Breadcrumbs, Pagination, Stepper (clickable, error), MobileStepper | AppBar, Drawer nav, BottomNavigation, Tabs, Breadcrumbs, Pagination, Stepper, MobileStepper |
@@ -124,6 +124,7 @@ Left out on purpose:
 - paginate
 - hide columns
 - export the filtered rows to CSV
+- show thousands of rows with `virtualize`: every row in one scrolling body, but only the rows in view are rendered
 
 ```tsx
 <DataGrid
@@ -135,6 +136,23 @@ Left out on purpose:
     { field: "status", header: "Status", render: (r) => <Badge>{r.status}</Badge> },
   ]}
   search checkboxSelection columnsButton exportFileName="customers"
+/>
+
+<DataGrid rows={tenThousandOrders} columns={columns} virtualize maxHeight={480} />
+```
+
+**Combobox** searches a fixed `options` list, or your server with `loadOptions`. It waits until typing pauses, aborts requests that are out of date, and shows loading and error states (announced to screen readers too):
+
+```tsx
+<Combobox
+  label="City"
+  loadOptions={async (query, signal) => {
+    const res = await fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal });
+    return res.json(); // [{ value: "hmo", label: "Hermosillo" }, …]
+  }}
+  minQueryLength={2}
+  value={city}
+  onValueChange={setCity}
 />
 ```
 
@@ -243,7 +261,7 @@ In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public site into ui/site/: the demo and a page per component
-npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 91 behaviors (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
+npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 103 behaviors (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 

@@ -19,6 +19,27 @@ const customers: Customer[] = names.map((name, i) => ({
 }));
 const money = (n: unknown) => `$${Number(n).toLocaleString("en-US")}`;
 
+// A fake city search API: short queries answer slowly, so the tests can check that a slow,
+// out-of-date answer never replaces a newer one. "fail" makes it reject.
+const allCities = ["Hermosillo", "Nogales", "Guaymas", "Navojoa", "Cajeme", "San Luis Río Colorado", "Agua Prieta", "Caborca", "Puerto Peñasco", "Empalme", "Huatabampo", "Cananea", "Magdalena", "Etchojoa", "Álamos", "Ures", "Nacozari", "Bácum"]
+  .map((label) => ({ value: label.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(/ /g, "-"), label, hint: "Sonora" }));
+const searchCities = (q: string, signal: AbortSignal) => {
+  log("load:" + q);
+  return new Promise<typeof allCities>((resolve, reject) => {
+    const t = setTimeout(() => {
+      if (q === "fail") reject(new Error("Server error"));
+      else resolve(allCities.filter((c) => c.label.toLowerCase().includes(q.toLowerCase())).slice(0, 8));
+    }, q.length <= 1 ? 700 : 150);
+    signal.addEventListener("abort", () => { clearTimeout(t); log("abort:" + q); reject(new DOMException("Aborted", "AbortError")); });
+  });
+};
+
+type Order = { id: string; order: string; customer: string; city: string; items: number; total: number };
+const orders: Order[] = Array.from({ length: 10000 }, (_, i) => ({
+  id: String(i + 1), order: `Order ${i + 1}`, customer: names[i % names.length], city: cities[(i * 7) % 4],
+  items: 1 + ((i * 13) % 9), total: 40 + ((i * 7919) % 4960),
+}));
+
 export function More() {
   const [tags, setTags] = useState<string[]>(["Coffee"]);
   const [date, setDate] = useState<Date | null>(null);
@@ -32,6 +53,7 @@ export function More() {
   const [nav, setNav] = useState("Home");
   const [chosen, setChosen] = useState(["latte"]);
   const [loading, setLoading] = useState(false);
+  const [remoteCity, setRemoteCity] = useState<string | null>(null);
   const today = new Date();
   const days = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
 
@@ -109,6 +131,31 @@ export function More() {
             { field: "spent", header: "Spent", numeric: true, format: money },
             { field: "status", header: "Status", render: (r) => <S.Badge tone={r.status === "Reward" ? "accent" : r.status === "Active" ? "success" : "neutral"}>{r.status}</S.Badge> },
             { field: "trend", header: "Last 10 visits", sortable: false, hidden: false, render: (r) => <S.Sparkline data={r.trend} label={`${r.name} visit trend`} width={80} height={24} area={false} /> },
+          ]}
+        />
+
+        <S.Grid minChildWidth={320} gap={6}>
+          <S.Card title="Server search" subtitle="Combobox with loadOptions">
+            <S.Combobox id="remote-city" label="City (from the server)" placeholder="Type a city" hint="Loads as you type"
+              loadOptions={searchCities} value={remoteCity} onValueChange={(v) => { setRemoteCity(v); log("remote:" + v); }} />
+          </S.Card>
+        </S.Grid>
+
+        <S.DataGrid<Order>
+          id="big-grid"
+          label="Orders"
+          rows={orders}
+          virtualize
+          maxHeight={360}
+          search="Search 10,000 orders"
+          checkboxSelection
+          onSelectionChange={(ids) => log("bigsel:" + ids.length)}
+          columns={[
+            { field: "order", header: "Order" },
+            { field: "customer", header: "Customer" },
+            { field: "city", header: "City" },
+            { field: "items", header: "Items", numeric: true },
+            { field: "total", header: "Total", numeric: true, format: money },
           ]}
         />
 
