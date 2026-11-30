@@ -14,6 +14,18 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.2.0 - 2026-11-30
+
+### Added
+
+15 components for the screens every app needs. All of them have screen reader roles and states, 44pt touch targets, font scaling, Reduce Motion and right-to-left support.
+
+- Feedback: `Spinner`, `ProgressBar` (determinate and indeterminate), `Skeleton`, `Alert`, `EmptyState`, `ToastProvider` + `useToast()`
+- Inputs: `Switch`, `Checkbox` (with "mixed"), `RadioGroup`, `Chip` (filter, removable or plain tag), `SegmentedControl`
+- Display: `Avatar` (photo with an initials fallback), `Divider`
+- Overlays: `Dialog`, `BottomSheet` (drag down to close)
+- Hooks: `useReducedMotion()`, `useScreenReader()`
+
 ## 0.1.0 - 2026-11-27
 
 First release.
