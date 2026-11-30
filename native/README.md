@@ -77,7 +77,7 @@ const theme = useTheme();
 | `Avatar` | Photo with initials fallback (same name, same color); `sm`/`md`/`lg` or a number; `decorative` |
 | `Divider` | Hairline; `vertical`, `inset`, `spacing` |
 | **Feedback** | |
-| `Spinner` | Themed `ActivityIndicator` announced as a busy progress bar named by `label` |
+| `Spinner` | Themed `ActivityIndicator` announced as a busy progress bar named by `label`; `showLabel` shows the label beside it |
 | `ProgressBar` | `value` 0–1, or no value for indeterminate; `label`, `hideLabel`, `tone` |
 | `Skeleton` | Placeholder shapes (`width`, `height`, `radius`, `circle`); hidden from screen readers |
 | `Alert` | `info`, `success`, `warning`, `danger`; title, icon, action, `onDismiss`; `announce` |
@@ -86,8 +86,8 @@ const theme = useTheme();
 | **Inputs** | |
 | `Switch` | Labelled row (`label`, `description`) or bare with `accessibilityLabel` |
 | `Checkbox` | `checked` true/false/`"mixed"`, `label`, `description`, `error` |
-| `RadioGroup` | `label`, `options` (`value`, `label`, `description`, `disabled`), `horizontal`, `error` |
-| `Chip` | Filter chip (`selected` + `onPress`), removable (`onRemove`), or a plain tag |
+| `RadioGroup` | `label` (`hideLabel`), `options` (`value`, `label`, `description`, `disabled`), `variant="list" \| "card"` (tiles that stack at large text), `horizontal`, `error` |
+| `Chip` | Filter chip (`selected` + `onPress`; `selectionRole="checkbox"` for multi-select, `"radio"` for single choice), removable (`onRemove`), or a plain tag |
 | `SegmentedControl` | 2–5 options (strings or `{ value, label }`); the mobile form of Tabs |
 | **Overlays** | |
 | `Dialog` | `visible`, `onClose`, `title`, body, `actions`; `dismissable={false}` for required decisions |
