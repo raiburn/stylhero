@@ -38,6 +38,20 @@ const jakarta = { "400": "PlusJakartaSans_400Regular", "500": "PlusJakartaSans_5
 
 Define the resolver outside the component (or memoize it) so the theme isn't rebuilt every render.
 
+### Toasts
+
+```tsx
+<ThemeProvider>
+  <ToastProvider bottomOffset={insets.bottom + 72 /* above a tab bar */}>
+    <App />
+  </ToastProvider>
+</ThemeProvider>
+
+// in any screen
+const toast = useToast();
+toast.show({ message: "Part removed", action: { label: "Undo", onPress: restore } });
+```
+
 ### Theme in your own components
 
 ```tsx
@@ -60,6 +74,25 @@ const theme = useTheme();
 | `Card` | Title, subtitle, action slot, footer; `elevated` or `outlined`; whole card pressable with `onPress` |
 | `TextField` | Label, hint, error, leading/trailing slots, disabled |
 | `ListItem` | Title, subtitle, leading/trailing slots, chevron; pressable rows |
+| `Avatar` | Photo with initials fallback (same name, same color); `sm`/`md`/`lg` or a number; `decorative` |
+| `Divider` | Hairline; `vertical`, `inset`, `spacing` |
+| **Feedback** | |
+| `Spinner` | Themed `ActivityIndicator` announced as a busy progress bar named by `label` |
+| `ProgressBar` | `value` 0–1, or no value for indeterminate; `label`, `hideLabel`, `tone` |
+| `Skeleton` | Placeholder shapes (`width`, `height`, `radius`, `circle`); hidden from screen readers |
+| `Alert` | `info`, `success`, `warning`, `danger`; title, icon, action, `onDismiss`; `announce` |
+| `EmptyState` | Icon, title (a heading), description, action |
+| `ToastProvider`, `useToast` | `show("Saved")` or `show({ message, tone, action, duration })`; `dismiss(id)` |
+| **Inputs** | |
+| `Switch` | Labelled row (`label`, `description`) or bare with `accessibilityLabel` |
+| `Checkbox` | `checked` true/false/`"mixed"`, `label`, `description`, `error` |
+| `RadioGroup` | `label`, `options` (`value`, `label`, `description`, `disabled`), `horizontal`, `error` |
+| `Chip` | Filter chip (`selected` + `onPress`), removable (`onRemove`), or a plain tag |
+| `SegmentedControl` | 2–5 options (strings or `{ value, label }`); the mobile form of Tabs |
+| **Overlays** | |
+| `Dialog` | `visible`, `onClose`, `title`, body, `actions`; `dismissable={false}` for required decisions |
+| `BottomSheet` | Slides up; drag down, backdrop, handle, back or escape closes; `bottomInset` for the safe area |
+| `useReducedMotion`, `useScreenReader` | Live device settings, for your own components |
 
 ## Accessibility
 
@@ -71,6 +104,11 @@ Built in, not opt-in:
 - **Forms:** `TextField` is labelled by its visible label; the hint or error is the accessibility hint; errors set `aria-invalid`, use a polite live region on Android, and are announced on iOS. If your screen moves focus to the first invalid field (or shows an error summary), pass `announceError={false}` so errors aren't read twice. The border uses `lineStrong`, which keeps 3:1 contrast (WCAG 1.4.11).
 - **Long labels:** `Button` labels wrap instead of being cut off at large text sizes; pass `numberOfLines` to cap them.
 - **Rows read as one element:** `ListItem` and pressable `Card` combine title and subtitle into one label; decorative chevrons are hidden from screen readers.
+- **Feedback is spoken:** `Spinner` and `ProgressBar` are progress bars with their value. Toasts are announced without taking focus, and toasts with an action stay open while a screen reader is on, so there is time to reach the button. `Alert` with `announce` is read out when it appears.
+- **Controls:** `Switch`, `Checkbox`, radios, chips and segments expose their role and checked/selected state; radios and segments also say their position ("2 of 3"). The whole row of a labelled switch, checkbox or radio is the touch target. Off-state borders and tracks use `lineStrong` (3:1).
+- **Overlays:** `Dialog` and `BottomSheet` keep the screen reader inside them and close with Android back and the iOS escape gesture. The sheet's drag handle is a "Close" button for screen reader users.
+- **Motion:** animations (indeterminate progress, skeleton pulse, switch, toast, sheet) are skipped when Reduce Motion / Remove animations is on.
+- **Right-to-left:** layouts use start/end, and sideways motion (switch thumb, progress) is mirrored when `I18nManager.isRTL` is set.
 - **Contrast:** the color pairs are checked against WCAG AA when tokens are built (see `ui/scripts/build-tokens.mjs`).
 
 ## Develop
