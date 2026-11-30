@@ -41,6 +41,18 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
+// A fixed clock: examples that show "now" (a clock, today's date in a calendar) render the
+// same on both sides. Timers still run; only the current time is fixed.
+await page.emulateTimezone("UTC");
+await page.evaluateOnNewDocument(() => {
+  const NOW = Date.UTC(2026, 0, 15, 10, 30, 0);
+  const Real = Date;
+  class FixedDate extends Real {
+    constructor(...args) { super(...(args.length ? args : [NOW])); }
+    static now() { return NOW; }
+  }
+  globalThis.Date = FixedDate;
+});
 
 const shoot = async (dir, file, mode) => {
   const path = join(dir, file);
