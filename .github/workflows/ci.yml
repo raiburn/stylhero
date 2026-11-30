@@ -46,6 +46,11 @@ jobs:
       - name: Generated files are committed
         run: git diff --exit-code -- styles ../claude-design-system
 
+      # sizes don't depend on the React version, so check them once
+      - name: Bundle size budget
+        if: matrix.react == 19
+        run: npm run size
+
       - name: Behavior tests (headless Chrome)
         run: npm test
         env:

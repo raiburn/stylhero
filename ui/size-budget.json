@@ -1,0 +1,10 @@
+{
+  "Everything (import * from @stylhero/ui)": 56832,
+  "Button": 1024,
+  "Card + Stack + Text": 1024,
+  "Combobox": 23040,
+  "DataGrid": 25600,
+  "DatePicker": 29696,
+  "Charts": 4096,
+  "CSS: tokens.css + components.css": 16384
+}

@@ -37,6 +37,7 @@ npm install
 ```bash
 npm run typecheck    # src/, the playground and the docs examples
 npm run build        # regenerates styles from tokens.json and checks contrast
+npm run size         # bundle size of typical imports against size-budget.json (run after build)
 npm test             # builds the playground and runs the behavior tests in headless Chrome, then builds and checks the component pages
 npm run playground   # optional: opens every component in your browser
 ```
@@ -54,6 +55,8 @@ The playground is also the public demo at https://raiburn.github.io/stylhero/. I
 **Component docs.** Each component's page (https://raiburn.github.io/stylhero/components/) is generated: its description and props come from the TypeScript source (`ui/docs/extract.mjs`), so a `/** JSDoc */` comment on the component and on each prop is the documentation. A new component also needs a short example in `ui/docs/examples.tsx` (named `<Component>Example`) and, if it's interactive, its keys and screen reader behavior in `ui/docs/notes.mjs`. `npm test` fails if a component has no description or example.
 
 **Right-to-left.** Write sides in `components.css` as logical properties (`margin-inline-start`, `padding-inline`, `inset-inline-end`, `border-inline-end`, `text-align: start`), multiply sideways `translateX` by `var(--sh-dir, 1)`, and give "next"/"back" icons the `sh-flip-rtl` class. Arrow-key handlers that move left or right should swap them when `isRtl()` (`ui/src/dir.ts`) is true. `npm test` fails on physical left/right CSS.
+
+**Accessibility and size.** `npm test` runs [axe](https://github.com/dequelabs/axe-core) on the playground and every component page, in light and dark, and fails on any WCAG 2.1 A/AA problem. `npm run size` fails if an import grows more than its limit in `ui/size-budget.json`; if the growth is worth it, run `npm run size -- --update` and say why in the pull request.
 
 CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
 
