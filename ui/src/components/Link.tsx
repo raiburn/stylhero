@@ -24,7 +24,7 @@ export function Link({ muted, tone = "primary", external, stretched, className, 
     return (
       <a className={cls} target="_blank" rel="noreferrer noopener" {...props}>
         {children}
-        <ArrowUpRightIcon className="sh-link__arrow" />
+        <ArrowUpRightIcon className="sh-link__arrow sh-flip-rtl" />
       </a>
     );
   }

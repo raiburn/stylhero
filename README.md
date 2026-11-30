@@ -220,6 +220,17 @@ Without a form library, give fields a `name` and read them with `FormData` or a 
 
 The playground's "Forms with react-hook-form" section wires up every field this way, and `npm test` checks focus, validation, blur and values against it.
 
+### Right-to-left languages
+
+Set `dir="rtl"` on `<html>` (or any wrapper) for Arabic, Hebrew, Persian or Urdu, and the components mirror:
+- The layout uses logical CSS properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`…), so sides, toolbars, chips, drawers and badges swap over.
+- Sliding things move the other way: the switch thumb, drawers, the indeterminate progress bar and the Slide transition.
+- "Next" and "back" arrows (Pagination, Breadcrumbs, the calendar, TransferList, TreeView, Link) point the other way.
+- Arrow keys follow the reading direction: in Tabs, the calendar and TreeView, ArrowLeft moves forward.
+- Charts keep their axes left to right.
+
+Drawer's `side` and Toast's `position` mirror too: `side="right"` opens on the left in a right-to-left page. To flip your own arrow icon, give it the `sh-flip-rtl` class. `npm test` checks that no physical left/right CSS creeps back in.
+
 ### Your own brand (theming)
 
 Stylhero's colors, fonts, radii, spacing and shadows are CSS variables, so a theme is a small CSS file that overrides them. `stylhero-theme` writes that file from a JSON theme and runs the same checks as Stylhero's own palette first: every color must be valid, and every text and background pair must keep **4.5:1** contrast (control borders **3:1**) in light **and** dark. If anything fails, it says which pair and writes nothing.
@@ -261,7 +272,7 @@ In `ui/`:
 ```bash
 npm run playground   # builds and opens a page with every component (light/dark follows your OS)
 npm run site         # builds the public site into ui/site/: the demo and a page per component
-npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 103 behaviors (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
+npm test             # checks the theme tool and the docs, then opens the playground in headless Chrome and checks 108 behaviors (including right-to-left) (menus, keyboard, dialogs, combobox, date pickers, data grid, tree view, charts...), then loads every component page
 ```
 `npm test` saves screenshots to `ui/playground/screenshots/`. Run it after changing components.
 

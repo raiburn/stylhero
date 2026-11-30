@@ -541,6 +541,58 @@ await page.screenshot({ path: shots + "mobile.png", fullPage: true });
     `default ${before}, light ${light}, dark ${dark}, removed ${after}`);
 }
 
+// Right-to-left: the whole playground under <html dir="rtl">
+await page.setViewport({ width: 1280, height: 900 });
+await page.evaluate(() => { document.documentElement.dir = "rtl"; window.scrollTo(0, 0); });
+await wait(150);
+await page.screenshot({ path: shots + "rtl.png", fullPage: true });
+const rtlLayout = await page.evaluate(() => {
+  const crumbs = [...document.querySelectorAll(".sh-breadcrumbs li")].map((li) => li.getBoundingClientRect());
+  const g = document.querySelector('[data-attrs="grid"]');
+  const search = g.querySelector(".sh-grid-table__search").getBoundingClientRect();
+  const actions = g.querySelector(".sh-grid-table__actions").getBoundingClientRect();
+  return {
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    crumbsRightToLeft: crumbs.length > 1 && crumbs[0].left > crumbs[crumbs.length - 1].left,
+    gridActionsOnLeft: actions.right < search.left,
+    chevron: getComputedStyle(document.querySelector('.sh-pagination__item[aria-label="Next page"] svg')).scale,
+  };
+});
+check("RTL: the page mirrors with no sideways overflow (breadcrumbs, toolbars, flipped arrows)",
+  rtlLayout.overflow <= 0 && rtlLayout.crumbsRightToLeft && rtlLayout.gridActionsOnLeft && rtlLayout.chevron === "-1 1", JSON.stringify(rtlLayout));
+
+const thumb = await page.evaluate(() => {
+  const input = [...document.querySelectorAll(".sh-switch input")].find((i) => i.checked) ?? document.querySelector(".sh-switch input");
+  if (!input.checked) input.click();
+  // after the 0.15s slide
+  return new Promise((r) => setTimeout(() => r(new DOMMatrix(getComputedStyle(input, "::before").transform).m41), 300));
+});
+check("RTL: a switch's thumb moves to the left when on", thumb === -18, `translateX ${thumb}`);
+
+const rtlTabs = await page.$$('[role="tab"]');
+await rtlTabs[0].click(); await page.keyboard.press("ArrowLeft"); await wait(30);
+check("RTL: Tabs ArrowLeft goes to the next tab", (await page.$eval('[role="tab"][aria-selected="true"]', (t) => t.textContent)) === "Week");
+
+await center(M + '[role="tree"]');
+await page.$$eval(M + '[role="treeitem"]', (items) => items.find((i) => i.querySelector(".sh-tree__label").textContent === "Hermosillo").focus());
+const wasOpen = await page.evaluate(() => document.activeElement.getAttribute("aria-expanded"));
+await page.keyboard.press("ArrowRight"); await wait(30);
+const afterRight = await page.evaluate(() => document.activeElement.getAttribute("aria-expanded"));
+await page.keyboard.press("ArrowLeft"); await wait(30);
+const afterLeft = await page.evaluate(() => document.activeElement.getAttribute("aria-expanded"));
+check("RTL: TreeView ArrowLeft expands and ArrowRight collapses", wasOpen === "true" && afterRight === "false" && afterLeft === "true", `${wasOpen} -> ${afterRight} -> ${afterLeft}`);
+
+const cal = M + ".sh-card .sh-calendar ";
+await center(cal);
+await page.focus(cal + '.sh-calendar__day[tabindex="0"]');
+const dayBefore = await page.evaluate(() => +document.activeElement.textContent);
+await page.keyboard.press("ArrowLeft"); await wait(30);
+const dayAfter = await page.evaluate(() => +document.activeElement.textContent);
+check("RTL: Calendar ArrowLeft goes to the next day", dayAfter === dayBefore + 1 || dayAfter === 1, `${dayBefore} -> ${dayAfter}`);
+
+await page.evaluate(() => { document.documentElement.removeAttribute("dir"); });
+await wait(50);
+
 // on a small phone the AppBar's links get their own row instead of being cut off
 await page.setViewport({ width: 360, height: 780 });
 await wait(100);

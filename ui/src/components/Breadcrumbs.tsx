@@ -22,7 +22,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
               ) : (
                 <LinkComp href={c.href} className="sh-breadcrumbs__link">{c.label}</LinkComp>
               )}
-              {!last && <ChevronRightIcon />}
+              {!last && <ChevronRightIcon className="sh-flip-rtl" />}
             </li>
           );
         })}
