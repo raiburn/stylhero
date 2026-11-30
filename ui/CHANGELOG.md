@@ -14,6 +14,18 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.7.0 - 2026-11-29
+
+### Added
+
+- `Combobox` can search a server: pass `loadOptions(query, signal)` instead of `options`. It waits until typing pauses (`debounceMs`, 250 by default), aborts requests that are out of date and ignores their answers, can wait for `minQueryLength` characters, keeps the labels of picked options after the results change, and shows loading and error states (`loadingText`, `loadErrorText`) that screen readers announce. With `loadOptions`, `options` is optional and can hold the already selected option(s) so their labels show before anything loads.
+- `DataGrid` can show thousands of rows with `virtualize`: every row is in one scrolling body (`maxHeight`, 480px by default) but only the rows in view are rendered. Sorting, search, select all and CSV export still cover every row. `rowHeight` sets the row height; it is measured from the first row otherwise.
+- Component reference docs at https://raiburn.github.io/stylhero/components/: a page per component with a live example and its code, a props table generated from the TypeScript source, the types the props use, and keyboard and screen reader notes. Components that had no JSDoc description now have one, so editors show it on hover too.
+
+### Changed
+
+- `DataGrid` rows carry `aria-rowindex`, so screen readers say which row of the total they are on, with pages or virtualized. Selecting rows is faster on large grids.
+
 ## 0.6.0 - 2026-11-29
 
 ### Added
