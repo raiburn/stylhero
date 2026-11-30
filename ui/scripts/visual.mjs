@@ -50,6 +50,13 @@ const shoot = async (dir, file, mode) => {
   await page.evaluate(async (css, m) => {
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     document.documentElement.dataset.theme = m;
+    // examples with photos use loading="lazy"; load them all and wait until they're drawable
+    const images = [...document.images];
+    for (const img of images) img.loading = "eager";
+    await Promise.race([
+      Promise.all(images.map((img) => (img.complete && img.naturalWidth ? img.decode().catch(() => {}) : new Promise((r) => { img.addEventListener("load", () => img.decode().catch(() => {}).then(r)); img.addEventListener("error", r); })))),
+      new Promise((r) => setTimeout(r, 15000)),
+    ]);
     await document.fonts.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }, FREEZE, mode);
