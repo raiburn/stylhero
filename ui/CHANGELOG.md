@@ -14,6 +14,21 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.8.0 - 2026-11-30
+
+### Added
+
+- Right-to-left support: with `dir="rtl"` on the page or a wrapper, the components mirror for Arabic, Hebrew, Persian or Urdu. The CSS uses logical properties throughout (`margin-inline-start`, `inset-inline-end`, `text-align: start`…); sliding motion (Switch thumb, Drawer, indeterminate Progress, Slide, CountBadge offset) reverses; "next"/"back" arrows flip (Pagination, Breadcrumbs, the calendar, TransferList, TreeView, Link); and ArrowLeft/ArrowRight follow the reading direction in Tabs, the calendar and TreeView. Charts keep left-to-right axes.
+- `sh-flip-rtl` class to mirror your own direction icons in RTL. `ChevronLeftIcon` and `ChevronRightIcon` accept SVG props.
+
+### Changed
+
+- In right-to-left pages, Drawer `side` and Toast `position` mean the reading-direction side, so `side="right"` opens on the left. Left-to-right pages are unchanged.
+
+### Fixed
+
+- Calendar: days from the previous and next month (still clickable) now meet 4.5:1 text contrast in light and dark. They were faded to about 2.5:1 in light mode.
+
 ## 0.7.0 - 2026-11-29
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@stylhero/ui",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Stylhero design system: tokens, Tailwind theme and React components",
   "license": "MIT",
   "author": "Oscar Ruíz",
