@@ -1,0 +1,70 @@
+name: Visual changes
+
+# Screenshots every component's live example (light and dark) on main and on this
+# pull request, in the same run, and compares them pixel by pixel (ui/scripts/visual.mjs).
+# If anything looks different, the check fails and the "visual-diff" artifact has
+# before/after/diff images. When the change is intended, add the "visual change" label
+# and the check passes.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths: [ui/**, tokens.json, .github/workflows/visual.yml]
+
+concurrency:
+  group: visual-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Check out this pull request
+        uses: actions/checkout@v7
+        with:
+          path: head
+
+      - name: Check out main (the base of this pull request)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            head/ui/package-lock.json
+            base/ui/package-lock.json
+
+      - name: Build main's site
+        working-directory: base/ui
+        run: npm ci && npm run site
+
+      - name: Build this pull request's site
+        working-directory: head/ui
+        run: npm ci && npm run site
+
+      - name: Compare screenshots
+        id: compare
+        continue-on-error: true
+        working-directory: head/ui
+        run: node scripts/visual.mjs --base ../../base/ui/site --head site --out visual-diff
+
+      - name: Upload before/after/diff images
+        if: steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: head/ui/visual-diff/
+
+      - name: Visual changes need the "visual change" label
+        if: steps.compare.outcome == 'failure' && !contains(github.event.pull_request.labels.*.name, 'visual change')
+        run: |
+          echo "::error::Components look different from main. Check the visual-diff artifact (see the job summary for the list); if the change is intended, add the \"visual change\" label."
+          exit 1

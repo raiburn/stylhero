@@ -60,6 +60,8 @@ The playground is also the public demo at https://raiburn.github.io/stylhero/. I
 
 CI runs the same checks (and the `ui` tests against React 18 and 19) on every pull request.
 
+**Visual changes.** CI also screenshots every component's live example, in light and dark, on `main` and on your pull request, and compares them pixel by pixel. If anything looks different, the "Visual changes" check fails and its `visual-diff` artifact has before, after and diff images (the job summary lists which components changed). If the change is intended, a maintainer adds the **`visual change`** label and the check passes. To compare locally, build the site on both branches (`npm run site`) and run `npm run visual -- --base <main's ui/site> --head site`.
+
 **Generated files must be committed.** If you edit `tokens.json`, run `npm run build` in both packages and commit `ui/styles/`, `claude-design-system/` and `native/src/theme/tokens.ts`. CI fails if they're out of date. Don't edit those files by hand.
 
 ## Guidelines
