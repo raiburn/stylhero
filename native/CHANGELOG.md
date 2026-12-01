@@ -14,6 +14,22 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-01
+
+### Added
+
+Form inputs:
+
+- `Select`: a field that opens a bottom sheet of radio options (with descriptions and disabled options). Choosing one closes the sheet and puts screen reader focus back on the field, which reads the new value.
+- `NumberInput`: number field with − and + buttons, `min`/`max`/`step`, `prefix`/`suffix` units. Typing is free and the value is kept in range when the field loses focus; each step is announced, and the range is part of the hint.
+- `Slider`: drag to pick a value; screen reader users swipe up/down (the "adjustable" role) and hear the `formatValue` text. Swipes move by `step`, or by about a tenth of a long range (`accessibilityStep` to change it). `onChangeEnd` fires once per drag. Mirrored in right-to-left layouts.
+- `Textarea`: multi-line `TextField` with `rows` and a "12/200" count when `maxLength` is set; the limit is read in the hint.
+- `TextField` `counter` (text at the end of the hint row) and `inputStyle`.
+
+### Fixed
+
+- `BottomSheet` disappeared when it was reopened before its close animation ended (or opened within 200ms of appearing closed): the stopped slide-out still unmounted it.
+
 ## 0.3.0 - 2026-11-30
 
 ### Added

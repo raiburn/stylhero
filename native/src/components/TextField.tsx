@@ -6,6 +6,7 @@ import {
   View,
   type StyleProp,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
@@ -30,7 +31,14 @@ export type TextFieldProps = Omit<TextInputProps, "style" | "editable"> & {
   /** Icon or text before / after the input, e.g. a search icon or "$". */
   leading?: ReactNode;
   trailing?: ReactNode;
+  /**
+   * Short text at the end of the hint row, e.g. a "12/200" character count.
+   * Shown only; not read by screen readers (put limits in `hint` instead).
+   */
+  counter?: string;
   style?: StyleProp<ViewStyle>;
+  /** Style for the input itself, e.g. a taller `minHeight` for several lines. */
+  inputStyle?: StyleProp<TextStyle>;
 };
 
 export function TextField({
@@ -42,7 +50,9 @@ export function TextField({
   disabled,
   leading,
   trailing,
+  counter,
   style,
+  inputStyle,
   onFocus,
   onBlur,
   accessibilityHint,
@@ -103,20 +113,28 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[theme.text("body"), { flex: 1, color: theme.colors.ink, paddingVertical: theme.spacing[2] }]}
+          style={[theme.text("body"), { flex: 1, color: theme.colors.ink, paddingVertical: theme.spacing[2] }, inputStyle]}
           {...props}
         />
         {trailing}
       </View>
-      {message ? (
-        <Text
-          variant="small"
-          tone={error ? "danger" : "muted"}
-          accessibilityLiveRegion={error && announceError ? "polite" : "none"}
-          importantForAccessibility={error ? "yes" : "no"}
-        >
-          {message}
-        </Text>
+      {message || counter ? (
+        <View style={{ flexDirection: "row", gap: theme.spacing[3] }}>
+          <Text
+            variant="small"
+            tone={error ? "danger" : "muted"}
+            accessibilityLiveRegion={error && announceError ? "polite" : "none"}
+            importantForAccessibility={error ? "yes" : "no"}
+            style={{ flex: 1 }}
+          >
+            {message}
+          </Text>
+          {counter ? (
+            <Text variant="small" tone="muted" importantForAccessibility="no" accessibilityElementsHidden>
+              {counter}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
