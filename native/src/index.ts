@@ -33,3 +33,8 @@ export { Avatar, initials, type AvatarProps } from "./components/Avatar";
 export { Divider, type DividerProps } from "./components/Divider";
 export { Dialog, type DialogProps } from "./components/Dialog";
 export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
+
+export { Select, type SelectProps, type SelectOption } from "./components/Select";
+export { NumberInput, type NumberInputProps } from "./components/NumberInput";
+export { Slider, type SliderProps } from "./components/Slider";
+export { Textarea, type TextareaProps } from "./components/Textarea";

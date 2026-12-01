@@ -475,6 +475,18 @@ describe("BottomSheet", () => {
     );
     await waitFor(() => expect(screen.queryByText("Options")).toBeNull());
   });
+
+  it("stays open when reopened before the close animation ends", async () => {
+    const sheet = (visible: boolean) => (
+      <BottomSheet visible={visible} onClose={() => {}}>
+        <RNText>Options</RNText>
+      </BottomSheet>
+    );
+    // starting closed runs a slide-out; opening right away stops it
+    const { rerender } = await render(sheet(false));
+    await rerender(sheet(true));
+    expect(await screen.findByText("Options")).toBeOnTheScreen();
+  });
 });
 
 describe("right-to-left", () => {

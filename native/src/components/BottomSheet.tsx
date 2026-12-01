@@ -61,7 +61,8 @@ export function BottomSheet({
     } else if (reduced) {
       setMounted(false);
     } else {
-      Animated.timing(y, { toValue: offscreen, duration: 200, useNativeDriver: true }).start(() => setMounted(false));
+      // only unmount when the slide-out finished: reopening stops it, and the sheet must stay
+      Animated.timing(y, { toValue: offscreen, duration: 200, useNativeDriver: true }).start(({ finished }) => finished && setMounted(false));
     }
   }, [visible, reduced, offscreen, y]);
 

@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
+import { NumberInput, Select, Slider, Textarea } from "../src";
+import { clampNumber, parseNumber } from "../src/components/NumberInput";
+import { snapToStep, valueAtPosition } from "../src/components/Slider";
+
+const RESOLUTIONS = [
+  { value: "1080p", label: "1080p" },
+  { value: "1440p", label: "1440p", description: "Most popular" },
+  { value: "4k", label: "4K", disabled: true },
+] as const;
+type Res = (typeof RESOLUTIONS)[number]["value"];
+
+describe("Select", () => {
+  function Harness({ onChange = () => {} }: { onChange?: (v: Res) => void }) {
+    const [value, setValue] = useState<Res>();
+    return (
+      <Select
+        label="Resolution"
+        options={[...RESOLUTIONS]}
+        value={value}
+        onChange={(v) => {
+          setValue(v);
+          onChange(v);
+        }}
+        hint="Pick your monitor"
+        testID="res"
+      />
+    );
+  }
+
+  it("is a labelled button that says nothing is chosen yet", async () => {
+    await render(<Harness />);
+    const field = screen.getByRole("button", { name: "Resolution" });
+    expect(field).toHaveAccessibilityValue({ text: "Not chosen" });
+    expect(field.props.accessibilityHint).toBe("Pick your monitor");
+    expect(field).not.toBeExpanded();
+    expect(screen.getByText("Choose…")).toBeOnTheScreen();
+  });
+
+  it("opens a sheet of radios, and choosing one closes it and shows the value", async () => {
+    const onChange = jest.fn();
+    await render(<Harness onChange={onChange} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Resolution" }));
+
+    expect(screen.getByRole("button", { name: "Resolution" })).toBeExpanded();
+    const option = await screen.findByRole("radio", { name: "1440p" });
+    expect(option).not.toBeChecked();
+    expect(option.props.accessibilityHint).toBe("Most popular");
+    expect(option.props["aria-posinset"]).toBe(2);
+    expect(option.props["aria-setsize"]).toBe(3);
+    expect(screen.getByRole("radio", { name: "4K" })).toBeDisabled();
+
+    await fireEvent.press(option);
+    expect(onChange).toHaveBeenCalledWith("1440p");
+    const field = screen.getByRole("button", { name: "Resolution" });
+    expect(field).toHaveAccessibilityValue({ text: "1440p" });
+    expect(field).not.toBeExpanded();
+  });
+
+  it("puts screen reader focus back on the field after closing", async () => {
+    jest.useFakeTimers();
+    const send = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockImplementation(() => {});
+    await render(<Harness />);
+    await fireEvent.press(screen.getByRole("button", { name: "Resolution" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: "1080p" }));
+    await act(() => jest.advanceTimersByTime(400));
+    expect(send).toHaveBeenCalledWith(expect.anything(), "focus");
+    send.mockRestore();
+    jest.useRealTimers();
+  });
+
+  it("marks an error as invalid and reads it as the hint", async () => {
+    await render(<Select label="Resolution" options={[...RESOLUTIONS]} onChange={() => {}} error="Choose a resolution" />);
+    const field = screen.getByRole("button", { name: "Resolution" });
+    expect(field.props["aria-invalid"]).toBe(true);
+    expect(field.props.accessibilityHint).toBe("Choose a resolution");
+  });
+});
+
+describe("NumberInput", () => {
+  function Harness({ initial = 2, onChange = () => {} }: { initial?: number | null; onChange?: (v: number | null) => void }) {
+    const [value, setValue] = useState<number | null>(initial);
+    return (
+      <NumberInput
+        label="Quantity"
+        value={value}
+        onChange={(v) => {
+          setValue(v);
+          onChange(v);
+        }}
+        min={1}
+        max={5}
+        testID="qty"
+      />
+    );
+  }
+
+  it("steps with labelled buttons, announces the value and stops at the bounds", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => {});
+    await render(<Harness initial={4} />);
+    const plus = screen.getByRole("button", { name: "Increase Quantity" });
+    await fireEvent.press(plus);
+    expect(screen.getByTestId("qty")).toHaveDisplayValue("5");
+    expect(announce).toHaveBeenLastCalledWith("5");
+    expect(screen.getByRole("button", { name: "Increase Quantity" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Decrease Quantity" })).toBeEnabled();
+    announce.mockRestore();
+  });
+
+  it("says its range in the hint", async () => {
+    await render(<Harness />);
+    expect(screen.getByLabelText("Quantity").props.accessibilityHint).toBe("From 1 to 5");
+  });
+
+  it("passes typed numbers through and clamps on blur", async () => {
+    const onChange = jest.fn();
+    await render(<Harness onChange={onChange} />);
+    const input = screen.getByTestId("qty");
+    await fireEvent.changeText(input, "9");
+    expect(onChange).toHaveBeenLastCalledWith(9);
+    await fireEvent(input, "blur");
+    expect(onChange).toHaveBeenLastCalledWith(5);
+    expect(input).toHaveDisplayValue("5");
+  });
+
+  it("puts the last value back when the text isn't a number, and allows empty", async () => {
+    const onChange = jest.fn();
+    await render(<Harness onChange={onChange} />);
+    const input = screen.getByTestId("qty");
+    await fireEvent.changeText(input, "-");
+    expect(onChange).not.toHaveBeenCalled();
+    await fireEvent(input, "blur");
+    expect(input).toHaveDisplayValue("2");
+    await fireEvent.changeText(input, "");
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("starts at min when stepping from empty", async () => {
+    await render(<Harness initial={null} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Increase Quantity" }));
+    expect(screen.getByTestId("qty")).toHaveDisplayValue("1");
+  });
+
+  it("parses and rounds", () => {
+    expect(parseNumber("1,5")).toBe(1.5);
+    expect(parseNumber(" 12 ")).toBe(12);
+    expect(parseNumber("")).toBeNull();
+    expect(parseNumber("1.2.3")).toBeUndefined();
+    expect(clampNumber(0.1 + 0.2, { step: 0.1 })).toBe(0.3);
+    expect(clampNumber(-3, { min: 0 })).toBe(0);
+  });
+});
+
+describe("Slider", () => {
+  it("is adjustable with a formatted value", async () => {
+    await render(<Slider label="Budget" value={1500} min={500} max={5000} step={50} formatValue={(v) => `$${v}`} onChange={() => {}} />);
+    const slider = screen.getByRole("adjustable", { name: "Budget" });
+    expect(slider).toHaveAccessibilityValue({ min: 500, max: 5000, now: 1500, text: "$1500" });
+    // also shown next to the label (hidden from screen readers, which read the slider's value)
+    expect(screen.getByText("$1500", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("moves by about a tenth of a long range per screen reader swipe", async () => {
+    const onChange = jest.fn();
+    const onChangeEnd = jest.fn();
+    await render(<Slider label="Budget" value={1500} min={500} max={5000} step={50} onChange={onChange} onChangeEnd={onChangeEnd} />);
+    const slider = screen.getByRole("adjustable", { name: "Budget" });
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(onChange).toHaveBeenLastCalledWith(1950);
+    expect(onChangeEnd).toHaveBeenLastCalledWith(1950);
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    expect(onChange).toHaveBeenLastCalledWith(1050);
+  });
+
+  it("moves by one step on a short range, and not past the ends", async () => {
+    const onChange = jest.fn();
+    await render(<Slider label="Rating" value={5} min={1} max={5} onChange={onChange} />);
+    const slider = screen.getByRole("adjustable", { name: "Rating" });
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(onChange).not.toHaveBeenCalled();
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    expect(onChange).toHaveBeenCalledWith(4);
+  });
+
+  it("ignores swipes when disabled", async () => {
+    const onChange = jest.fn();
+    await render(<Slider label="Volume" value={50} disabled onChange={onChange} />);
+    const slider = screen.getByRole("adjustable", { name: "Volume" });
+    expect(slider).toBeDisabled();
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("maps a touch position to a snapped value", () => {
+    expect(valueAtPosition(150, 300, 0, 100, 10)).toBe(50);
+    expect(valueAtPosition(-20, 300, 0, 100, 10)).toBe(0);
+    expect(valueAtPosition(400, 300, 0, 100, 10)).toBe(100);
+    expect(valueAtPosition(10, 0, 0, 100, 10)).toBe(0);
+    expect(snapToStep(0.34, 0, 1, 0.1)).toBe(0.3);
+    expect(snapToStep(530, 500, 5000, 50)).toBe(550);
+  });
+});
+
+describe("Textarea", () => {
+  it("is multi-line, says its limit and shows a count", async () => {
+    await render(<Textarea label="Notes" hint="Anything we should know" value="Hello" maxLength={200} onChangeText={() => {}} />);
+    const input = screen.getByLabelText("Notes");
+    expect(input.props.multiline).toBe(true);
+    expect(input.props.maxLength).toBe(200);
+    expect(input.props.accessibilityHint).toBe("Anything we should know. Up to 200 characters");
+    expect(screen.getByText("5/200", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("hides the count with showCount={false}", async () => {
+    await render(<Textarea label="Notes" value="Hi" maxLength={50} showCount={false} onChangeText={() => {}} />);
+    expect(screen.queryByText("2/50", { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByLabelText("Notes").props.accessibilityHint).toBe("Up to 50 characters");
+  });
+});
