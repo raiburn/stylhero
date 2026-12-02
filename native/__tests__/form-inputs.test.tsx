@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { createRef, useState, type ComponentRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, TextInput } from "react-native";
 import { NumberInput, Select, Slider, Textarea } from "../src";
 import { clampNumber, parseNumber } from "../src/components/NumberInput";
 import { snapToStep, valueAtPosition } from "../src/components/Slider";
@@ -107,6 +107,13 @@ describe("NumberInput", () => {
     expect(screen.getByRole("button", { name: "Increase Quantity" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Decrease Quantity" })).toBeEnabled();
     announce.mockRestore();
+  });
+
+  it("passes a ref to the text input, so forms can focus it", async () => {
+    const ref = createRef<ComponentRef<typeof TextInput>>();
+    await render(<NumberInput ref={ref} label="Budget" value={null} onChange={() => {}} />);
+    expect(ref.current).toBeTruthy();
+    expect(typeof ref.current?.focus).toBe("function");
   });
 
   it("says its range in the hint", async () => {

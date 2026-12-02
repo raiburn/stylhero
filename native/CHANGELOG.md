@@ -14,6 +14,12 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.6.1 - 2026-12-02
+
+### Fixed
+
+- `NumberInput` takes a `ref` to its text input, so a form can focus it when it's invalid (found moving BuildMyRig's budget field to it).
+
 ## 0.6.0 - 2026-12-02
 
 ### Added

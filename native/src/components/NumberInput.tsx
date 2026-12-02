@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactElement } from "react";
-import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from "react-native";
+import { useEffect, useState, type ComponentRef, type ReactElement, type Ref } from "react";
+import { AccessibilityInfo, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
 import { IconButton } from "./IconButton";
 import { Text } from "./Text";
 import { TextField } from "./TextField";
 
 export type NumberInputProps = {
+  /** The text input, e.g. to focus the field when a form finds it invalid. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   /** The number, or null while the field is empty. */
   value: number | null;
@@ -51,6 +53,7 @@ export function clampNumber(n: number, { min, max, step = 1 }: { min?: number; m
  * ("Increase Quantity") and the new value is announced after each step.
  */
 export function NumberInput({
+  ref,
   label,
   value,
   onChange,
@@ -101,6 +104,7 @@ export function NumberInput({
 
   return (
     <TextField
+      ref={ref}
       testID={testID}
       style={style}
       label={label}

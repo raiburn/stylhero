@@ -1,6 +1,6 @@
 {
   "name": "@stylhero/native",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Stylhero design system for React Native: tokens, theming and accessible components",
   "license": "MIT",
   "author": "Oscar Ruíz",
