@@ -14,6 +14,12 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.6.2 - 2026-12-02
+
+### Added
+
+- `NumberInput` `precision`: decimals kept when rounding, separate from `step`, so `step={1} precision={1}` moves by whole numbers but keeps a typed 2.5. Trailing zeros past the step's decimals aren't shown ("5", not "5.0"). Default unchanged (the step's decimals).
+
 ## 0.6.1 - 2026-12-02
 
 ### Fixed

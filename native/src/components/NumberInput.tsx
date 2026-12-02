@@ -15,8 +15,15 @@ export type NumberInputProps = {
   onChange: (value: number | null) => void;
   min?: number;
   max?: number;
-  /** How much − and + change the value. Its decimals set the rounding (0.5 → one decimal). Default 1. */
+  /** How much − and + change the value. Default 1. */
   step?: number;
+  /**
+   * Decimals kept when the value is rounded (on blur and each step). Default:
+   * the step's decimals (step 0.5 → 1). Set it higher to allow finer typed
+   * values than the buttons move by, e.g. `step={1} precision={1}` keeps 2.5%.
+   * Trailing zeros past the step's decimals aren't shown ("5", not "5.0").
+   */
+  precision?: number;
   hint?: string;
   error?: string;
   /** Announce a new `error` (see `TextField`). Set it to false when the form focuses the field instead. Default true. */
@@ -43,10 +50,21 @@ export function parseNumber(text: string): number | null | undefined {
   return Number(t);
 }
 
-/** Keeps `n` within min/max and rounds it to the step's decimals. */
-export function clampNumber(n: number, { min, max, step = 1 }: { min?: number; max?: number; step?: number }): number {
+/** Keeps `n` within min/max and rounds it to `precision` decimals (default: the step's). */
+export function clampNumber(
+  n: number,
+  { min, max, step = 1, precision = decimalsOf(step) }: { min?: number; max?: number; step?: number; precision?: number }
+): number {
   const bounded = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-  return Number(bounded.toFixed(decimalsOf(step)));
+  return Number(bounded.toFixed(precision));
+}
+
+/** `n` with up to `precision` decimals, padded to at least `minDecimals` (1.5 → "1.50" for cents, 5 → "5" for percent). */
+export function formatNumber(n: number, precision: number, minDecimals: number): string {
+  const [whole, fraction = ""] = n.toFixed(precision).split(".");
+  let f = fraction;
+  while (f.length > minDecimals && f.endsWith("0")) f = f.slice(0, -1);
+  return f ? `${whole}.${f}` : whole;
 }
 
 /**
@@ -62,6 +80,7 @@ export function NumberInput({
   min,
   max,
   step = 1,
+  precision = decimalsOf(step),
   hint,
   error,
   announceError,
@@ -75,8 +94,8 @@ export function NumberInput({
   style,
 }: NumberInputProps): ReactElement {
   const theme = useTheme();
-  const bounds = { min, max, step };
-  const format = (n: number | null) => (n === null ? "" : n.toFixed(decimalsOf(step)));
+  const bounds = { min, max, step, precision };
+  const format = (n: number | null) => (n === null ? "" : formatNumber(n, precision, Math.min(decimalsOf(step), precision)));
   const [draft, setDraft] = useState(format(value));
 
   // follow changes made outside the field, but don't reformat what's being typed ("1." stays "1.")
@@ -101,7 +120,7 @@ export function NumberInput({
         : max !== undefined
           ? `At most ${format(max)}`
           : undefined;
-  const decimals = decimalsOf(step) > 0;
+  const decimals = precision > 0;
   const keyboardType = min !== undefined && min >= 0 ? (decimals ? "decimal-pad" : "number-pad") : "numbers-and-punctuation";
   const off = Boolean(disabled);
 

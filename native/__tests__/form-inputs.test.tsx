@@ -2,7 +2,7 @@ import { createRef, useState, type ComponentRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, TextInput } from "react-native";
 import { NumberInput, Select, Slider, Textarea } from "../src";
-import { clampNumber, parseNumber } from "../src/components/NumberInput";
+import { clampNumber, formatNumber, parseNumber } from "../src/components/NumberInput";
 import { snapToStep, valueAtPosition } from "../src/components/Slider";
 
 const RESOLUTIONS = [
@@ -155,6 +155,24 @@ describe("NumberInput", () => {
     expect(screen.getByTestId("qty")).toHaveDisplayValue("1");
   });
 
+  it("keeps finer typed values with precision, without padding whole numbers", async () => {
+    const onChange = jest.fn();
+    function Pct() {
+      const [v, setV] = useState<number | null>(5);
+      return <NumberInput label="Minimum drop" value={v} onChange={(n) => { setV(n); onChange(n); }} min={1} max={90} precision={1} testID="pct" />;
+    }
+    await render(<Pct />);
+    const input = screen.getByTestId("pct");
+    expect(input).toHaveDisplayValue("5");
+    expect(input.props.keyboardType).toBe("decimal-pad");
+    await fireEvent.changeText(input, "2,54");
+    await fireEvent(input, "blur");
+    expect(onChange).toHaveBeenLastCalledWith(2.5);
+    expect(input).toHaveDisplayValue("2.5");
+    await fireEvent.press(screen.getByRole("button", { name: "Increase Minimum drop" }));
+    expect(input).toHaveDisplayValue("3.5");
+  });
+
   it("parses and rounds", () => {
     expect(parseNumber("1,5")).toBe(1.5);
     expect(parseNumber(" 12 ")).toBe(12);
@@ -162,6 +180,10 @@ describe("NumberInput", () => {
     expect(parseNumber("1.2.3")).toBeUndefined();
     expect(clampNumber(0.1 + 0.2, { step: 0.1 })).toBe(0.3);
     expect(clampNumber(-3, { min: 0 })).toBe(0);
+    expect(clampNumber(2.54, { step: 1, precision: 1 })).toBe(2.5);
+    expect(formatNumber(1.5, 2, 2)).toBe("1.50");
+    expect(formatNumber(5, 1, 0)).toBe("5");
+    expect(formatNumber(2.5, 2, 0)).toBe("2.5");
   });
 });
 
