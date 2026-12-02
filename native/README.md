@@ -92,6 +92,7 @@ const theme = useTheme();
 | `Select` | `label`, `options` (`value`, `label`, `description`, `disabled`), `placeholder`, `hint`, `error`; opens a bottom sheet of options |
 | `NumberInput` | `value` (number or null), `min`, `max`, `step`, `prefix`/`suffix`; − and + buttons; clamps on blur |
 | `Slider` | `value`, `min`, `max`, `step`, `formatValue`, `onChangeEnd`, `accessibilityStep`, `hideLabel`, `showValue` |
+| `DatePicker` | `value` (Date or null), `min`, `max`, `isDateDisabled`, `locale`, `weekStartsOn`, `formatDate`; month calendar in a bottom sheet, no extra dependency |
 | `Textarea` | `TextField` props plus `rows` and a character count with `maxLength` (`showCount`) |
 | **Overlays** | |
 | `Dialog` | `visible`, `onClose`, `title`, body, `actions`; `dismissable={false}` for required decisions |
@@ -109,7 +110,7 @@ Built in, not opt-in:
 - **Long labels:** `Button` labels wrap instead of being cut off at large text sizes; pass `numberOfLines` to cap them.
 - **Rows read as one element:** `ListItem` and pressable `Card` combine title and subtitle into one label; decorative chevrons are hidden from screen readers.
 - **Feedback is spoken:** `Spinner` and `ProgressBar` are progress bars with their value. Toasts are announced without taking focus, and toasts with an action stay open while a screen reader is on, so there is time to reach the button. `Alert` with `announce` is read out when it appears.
-- **Form inputs:** `Select` is a button that says its value ("Resolution, 1440p") and opens a sheet of radios; after choosing, focus returns to the field. `NumberInput`'s buttons are named after the field ("Increase Quantity") and announce each new value; the allowed range is in the hint. `Slider` is adjustable: swipe up or down to change it, with the formatted value read out. `Textarea` reads its character limit in the hint.
+- **Form inputs:** `Select` is a button that says its value ("Resolution, 1440p") and opens a sheet of radios; after choosing, focus returns to the field. `NumberInput`'s buttons are named after the field ("Increase Quantity") and announce each new value; the allowed range is in the hint. `Slider` is adjustable: swipe up or down to change it, with the formatted value read out. `Textarea` reads its character limit in the hint. `DatePicker` names every day with its full date and announces the month when it changes.
 - **Controls:** `Switch`, `Checkbox`, radios, chips and segments expose their role and checked/selected state; radios and segments also say their position ("2 of 3"). The whole row of a labelled switch, checkbox or radio is the touch target. Off-state borders and tracks use `lineStrong` (3:1).
 - **Overlays:** `Dialog` and `BottomSheet` keep the screen reader inside them and close with Android back and the iOS escape gesture. The sheet's drag handle is a "Close" button for screen reader users.
 - **Motion:** animations (indeterminate progress, skeleton pulse, switch, toast, sheet) are skipped when Reduce Motion / Remove animations is on.
