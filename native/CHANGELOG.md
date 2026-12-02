@@ -14,6 +14,12 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-01
+
+### Added
+
+- `DatePicker`: a field that opens a month calendar in a bottom sheet, with no extra dependency (works in Expo Go). Every day is a button named with its full date ("Tuesday, December 1, 2026"); today is marked and says "Today"; the month heading is announced when it changes. `min`, `max` and `isDateDisabled` (e.g. weekends) disable days; `locale`, `weekStartsOn` and `formatDate` adapt it. Choosing a day closes the sheet and puts screen reader focus back on the field. Month arrows are mirrored in right-to-left layouts.
+
 ## 0.4.0 - 2026-12-01
 
 ### Added

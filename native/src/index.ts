@@ -38,3 +38,4 @@ export { Select, type SelectProps, type SelectOption } from "./components/Select
 export { NumberInput, type NumberInputProps } from "./components/NumberInput";
 export { Slider, type SliderProps } from "./components/Slider";
 export { Textarea, type TextareaProps } from "./components/Textarea";
+export { DatePicker, type DatePickerProps } from "./components/DatePicker";
