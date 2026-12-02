@@ -14,6 +14,16 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-02
+
+### Added
+
+Navigation:
+
+- `Tabs`: a tab bar with an underline on the selected tab and its content below (or the bar alone). Tabs say their position ("tab, 2 of 4"); with more than three tabs the bar scrolls and keeps the selected tab in view. `keepMounted` keeps hidden panels' state, out of screen readers' reach.
+- `Accordion`: sections that open under their title, one at a time or `multiple`, controlled (`expanded`) or not (`defaultExpanded`). Title rows are buttons with expanded state; closed content isn't rendered. Animates with `LayoutAnimation`, skipped under Reduce Motion.
+- `Stepper`: position in a multi-step flow. `"bar"` reads "Step 2 of 4: Games" as one progress element over a segmented bar, with an optional "Back to …" button; `"dots"` shows numbered circles with names (completed steps can be buttons), and switches to the bar at large text sizes. The step is announced when it changes; `formatPosition` translates it.
+
 ## 0.5.0 - 2026-12-01
 
 ### Added

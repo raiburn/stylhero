@@ -39,3 +39,7 @@ export { NumberInput, type NumberInputProps } from "./components/NumberInput";
 export { Slider, type SliderProps } from "./components/Slider";
 export { Textarea, type TextareaProps } from "./components/Textarea";
 export { DatePicker, type DatePickerProps } from "./components/DatePicker";
+
+export { Tabs, type TabsProps, type TabItem } from "./components/Tabs";
+export { Accordion, type AccordionProps, type AccordionItem } from "./components/Accordion";
+export { Stepper, type StepperProps } from "./components/Stepper";
