@@ -18,7 +18,7 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ### Fixed
 
-- `NumberInput` takes a `ref` to its text input, so a form can focus it when it's invalid (found moving BuildMyRig's budget field to it).
+- `NumberInput` takes a `ref` to its text input, so a form can focus it when it's invalid, and `announceError` like `TextField`, so the error isn't read twice when it does (found moving BuildMyRig's budget field to it).
 
 ## 0.6.0 - 2026-12-02
 

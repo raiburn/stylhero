@@ -19,6 +19,8 @@ export type NumberInputProps = {
   step?: number;
   hint?: string;
   error?: string;
+  /** Announce a new `error` (see `TextField`). Set it to false when the form focuses the field instead. Default true. */
+  announceError?: boolean;
   disabled?: boolean;
   /** Short unit text inside the field, e.g. "$" before or "%" after. */
   prefix?: string;
@@ -62,6 +64,7 @@ export function NumberInput({
   step = 1,
   hint,
   error,
+  announceError,
   disabled,
   prefix,
   suffix,
@@ -110,6 +113,7 @@ export function NumberInput({
       label={label}
       hint={hint}
       error={error}
+      announceError={announceError}
       disabled={disabled}
       placeholder={placeholder}
       value={draft}

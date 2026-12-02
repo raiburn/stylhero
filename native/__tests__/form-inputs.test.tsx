@@ -116,6 +116,11 @@ describe("NumberInput", () => {
     expect(typeof ref.current?.focus).toBe("function");
   });
 
+  it("passes announceError through to the field", async () => {
+    await render(<NumberInput label="Budget" value={null} onChange={() => {}} error="Enter your budget" announceError={false} />);
+    expect(screen.getByText("Enter your budget").props.accessibilityLiveRegion).toBe("none");
+  });
+
   it("says its range in the hint", async () => {
     await render(<Harness />);
     expect(screen.getByLabelText("Quantity").props.accessibilityHint).toBe("From 1 to 5");
