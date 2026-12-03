@@ -28,9 +28,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: |
+            ui/package-lock.json
+            native/package-lock.json
 
       - run: npm ci
+
+      # the React Native docs pages read native/src with react-native's types
+      - name: Install native (for its docs pages)
+        working-directory: native
+        run: npm ci
 
       - name: Use React ${{ matrix.react }}
         if: matrix.react != 19

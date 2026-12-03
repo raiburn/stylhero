@@ -67,10 +67,16 @@ const ThemeContext = createContext<Theme | null>(null);
 export type ThemeProviderProps = {
   /** "system" (default) follows the device setting and updates live. */
   colorScheme?: ColorScheme | "system";
+  /** Maps a token font family and weight to a loaded font name; the system font without it. */
   fonts?: FontResolver;
   children: ReactNode;
 };
 
+/**
+ * Gives every Stylhero component the theme: colors for light or dark mode,
+ * type, spacing, radii and shadows from tokens.json. Wrap the app in it once.
+ * Read the theme in your own components with `useTheme()`.
+ */
 export function ThemeProvider({ colorScheme = "system", fonts, children }: ThemeProviderProps) {
   const system = useColorScheme();
   const scheme: ColorScheme =

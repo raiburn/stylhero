@@ -61,3 +61,39 @@ test("example code shows its imports and helpers, not same-named locals", () => 
   assert.ok(!sources.Combobox.includes("type Part"), "Combobox's own `parts` state isn't the DataGrid data");
   assert.match(sources.Fade, /^import \{ useState, type ReactNode \} from "react";/);
 });
+
+// @stylhero/native: same generator, run against native/src (needs native/node_modules)
+const { nativeRoot } = await import("../docs/extract.mjs");
+const { PACKAGES } = await import("../docs/pages.mjs");
+const native = extractComponents({ root: nativeRoot });
+const nativeByName = Object.fromEntries(native.map((c) => [c.name, c]));
+const nativeSources = exampleSources(PACKAGES.native.examples);
+
+test("native: every component is found, grouped, described, with an example", () => {
+  assert.ok(native.length >= 32, `only ${native.length} native components`);
+  assert.deepEqual(native.filter((c) => !c.description).map((c) => c.name), [], "add a /** JSDoc */ comment above these components");
+  assert.deepEqual(native.filter((c) => !nativeSources[c.name]).map((c) => c.name), []);
+  assert.deepEqual([...new Set(native.map((c) => c.group))], ["Theme", "Core", "Feedback", "Inputs", "Navigation", "Overlays"]);
+  assert.match(nativeSources.Select, /^import \{ useState \} from "react";\nimport \{ Select \} from "@stylhero\/native";/);
+});
+
+test("native: notes name real components, and every input has screen reader notes", () => {
+  const notes = PACKAGES.native.notes;
+  assert.deepEqual(Object.keys(notes).filter((n) => !nativeByName[n]), []);
+  const inputs = native.filter((c) => c.group === "Inputs").map((c) => c.name);
+  assert.deepEqual(inputs.filter((n) => !notes[n]?.a11y?.length), []);
+});
+
+test("native: props come from the source, React Native props are summarized", () => {
+  const prop = (c, p) => nativeByName[c].props.find((x) => x.name === p);
+  assert.equal(prop("NumberInput", "step").default, "1");
+  assert.equal(prop("NumberInput", "value").type, "number | null");
+  assert.equal(prop("Stepper", "variant").type, '"bar" | "dots"');
+  assert.equal(nativeByName.Button.inherits, "rn:Pressable");
+  assert.equal(nativeByName.TextField.inherits, "rn:TextInput");
+  assert.equal(nativeByName.Textarea.inherits, "rn:TextInput");
+  assert.equal(nativeByName.Card.inherits, "rn:View");
+  assert.equal(nativeByName.Slider.inherits, null);
+  assert.ok(!nativeByName.Button.props.some((p) => p.name === "onPress" || p.name === "hitSlop"));
+  assert.deepEqual(nativeByName.Select.types.map((t) => t.name), ["SelectOption"]);
+});

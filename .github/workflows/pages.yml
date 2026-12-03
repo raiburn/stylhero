@@ -1,12 +1,13 @@
 name: Demo site
 
 # Builds the live demo (every @stylhero/ui component on one page, see
-# ui/playground/site.mjs) and publishes it to GitHub Pages:
+# ui/playground/site.mjs) and the component docs for both packages, and
+# publishes them to GitHub Pages:
 # https://raiburn.github.io/stylhero/
 on:
   push:
     branches: [main]
-    paths: [ui/**, tokens.json, .github/workflows/pages.yml]
+    paths: [ui/**, native/src/**, native/docs/**, native/package.json, tokens.json, .github/workflows/pages.yml]
   workflow_dispatch:
 
 concurrency:
@@ -31,9 +32,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: |
+            ui/package-lock.json
+            native/package-lock.json
 
       - run: npm ci
+
+      # the React Native docs pages read native/src with react-native's types
+      - name: Install native (for its docs pages)
+        working-directory: native
+        run: npm ci
 
       - run: npm run site
 
