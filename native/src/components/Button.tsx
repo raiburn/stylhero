@@ -49,6 +49,11 @@ function palette(theme: Theme, variant: ButtonVariant, pressed: boolean) {
   }
 }
 
+/**
+ * Pressable with a text label: `primary` for the main action on a screen,
+ * `secondary`, `ghost`, or `danger` for destructive ones. Always at least
+ * 44×44pt to touch, and the label wraps at large text sizes.
+ */
 export function Button({
   ref,
   children,

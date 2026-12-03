@@ -41,6 +41,11 @@ export type TextFieldProps = Omit<TextInputProps, "style" | "editable"> & {
   inputStyle?: StyleProp<TextStyle>;
 };
 
+/**
+ * Text input with a visible label, a hint or error under it, and optional
+ * leading / trailing content (an icon or a unit). Errors are announced to
+ * screen readers when they appear.
+ */
 export function TextField({
   ref,
   label,

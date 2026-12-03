@@ -18,6 +18,10 @@ export type CardProps = Omit<ViewProps, "style"> & {
   style?: StyleProp<ViewStyle>;
 };
 
+/**
+ * Surface that groups related content, with an optional title, subtitle,
+ * top-right action and footer. With `onPress` the whole card is one button.
+ */
 export function Card({ title, subtitle, action, footer, variant = "elevated", onPress, children, style, accessibilityLabel, ...props }: CardProps) {
   const theme = useTheme();
   const base: ViewStyle = {

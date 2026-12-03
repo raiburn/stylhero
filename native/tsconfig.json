@@ -9,7 +9,8 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "types": ["jest"],
-    "lib": ["ES2022"]
+    "lib": ["ES2022"],
+    "paths": { "@stylhero/native": ["./src/index.ts"] }
   },
-  "include": ["src", "__tests__"]
+  "include": ["src", "__tests__", "docs"]
 }

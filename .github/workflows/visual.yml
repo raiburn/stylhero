@@ -41,14 +41,16 @@ jobs:
           cache-dependency-path: |
             head/ui/package-lock.json
             base/ui/package-lock.json
+            head/native/package-lock.json
+            base/native/package-lock.json
 
       - name: Build main's site
         working-directory: base/ui
-        run: npm ci && npm run site
+        run: npm ci && npm ci --prefix ../native && npm run site
 
       - name: Build this pull request's site
         working-directory: head/ui
-        run: npm ci && npm run site
+        run: npm ci && npm ci --prefix ../native && npm run site
 
       - name: Compare screenshots
         id: compare

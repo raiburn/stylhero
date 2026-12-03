@@ -2,6 +2,8 @@
 
 Stylhero for React Native and Expo. Same `tokens.json` as [`@stylhero/ui`](../ui), so a web app and a mobile app built with Stylhero share colors, type, spacing, radii and shadows automatically.
 
+**[Docs](https://raiburn.github.io/stylhero/native/)**: a page per component with an example, its props, and screen reader notes.
+
 Requires React 19 and React Native 0.78+. Card shadows use the `boxShadow` style, which needs the New Architecture (the default since RN 0.76 / Expo SDK 52).
 
 ## Use it

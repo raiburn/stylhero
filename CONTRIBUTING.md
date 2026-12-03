@@ -45,14 +45,16 @@ npm run playground   # optional: opens every component in your browser
 **`native/`**
 
 ```bash
-npm run typecheck
+npm run typecheck    # src/, the tests and the docs examples
 npm run build        # regenerates src/theme/tokens.ts from tokens.json
-npm test             # Jest + React Native Testing Library
+npm test             # Jest + React Native Testing Library, including every docs example
 ```
 
 The playground is also the public demo at https://raiburn.github.io/stylhero/. It's rebuilt and published (`npm run site`, `.github/workflows/pages.yml`) whenever `ui/` changes on `main`, so a component you add to the playground shows up there.
 
 **Component docs.** Each component's page (https://raiburn.github.io/stylhero/components/) is generated: its description and props come from the TypeScript source (`ui/docs/extract.mjs`), so a `/** JSDoc */` comment on the component and on each prop is the documentation. A new component also needs a short example in `ui/docs/examples.tsx` (named `<Component>Example`) and, if it's interactive, its keys and screen reader behavior in `ui/docs/notes.mjs`. `npm test` fails if a component has no description or example.
+
+The React Native pages (https://raiburn.github.io/stylhero/native/) work the same way from `native/src`: a JSDoc comment on the component and its props, an example in `native/docs/examples.tsx`, and screen reader notes in `native/docs/notes.mjs`. Building the site reads native's types, so run `npm ci` in `native/` before `npm test` or `npm run site` in `ui/`.
 
 **Right-to-left.** Write sides in `components.css` as logical properties (`margin-inline-start`, `padding-inline`, `inset-inline-end`, `border-inline-end`, `text-align: start`), multiply sideways `translateX` by `var(--sh-dir, 1)`, and give "next"/"back" icons the `sh-flip-rtl` class. Arrow-key handlers that move left or right should swap them when `isRtl()` (`ui/src/dir.ts`) is true. `npm test` fails on physical left/right CSS.
 

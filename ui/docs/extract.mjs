@@ -8,7 +8,8 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ui = join(dirname(fileURLToPath(import.meta.url)), "..");
-const indexFile = join(ui, "src", "index.ts");
+/** The React Native package; its pages need its own node_modules (react-native's types). */
+export const nativeRoot = join(ui, "..", "native");
 
 // the `// Group` comments in src/index.ts become the sidebar sections
 const GROUP_NAMES = { "": "Core" };
@@ -100,9 +101,19 @@ function rootElement(source, name) {
   return m ? ELEMENT_NAMES[m[1]] ?? (m[1] ? m[1].toLowerCase() : null) : null;
 }
 
-export function extractComponents() {
-  const config = ts.readConfigFile(join(ui, "tsconfig.json"), ts.sys.readFile).config;
-  const parsed = ts.parseJsonConfigFileContent(config, ts.sys, ui);
+/** `root`: the package folder (ui by default, or `nativeRoot`); reads its src/index.ts and tsconfig. */
+/** For a React Native component: which core component its extra props go to, from its props type. */
+function nativeElement(source, name) {
+  const alias = source.statements.find((s) => ts.isTypeAliasDeclaration(s) && s.name.text === `${name}Props`);
+  const m = alias?.type.getText().match(/\b(?:RN)?(View|Pressable|TextInput|TextField|Text)Props\b/);
+  if (!m) return null;
+  return `rn:${m[1] === "TextField" ? "TextInput" : m[1]}`;
+}
+
+export function extractComponents({ root = ui } = {}) {
+  const indexFile = join(root, "src", "index.ts");
+  const config = ts.readConfigFile(join(root, "tsconfig.json"), ts.sys.readFile).config;
+  const parsed = ts.parseJsonConfigFileContent(config, ts.sys, root);
   const program = ts.createProgram([indexFile], parsed.options);
   const checker = program.getTypeChecker();
   const index = program.getSourceFile(indexFile);
@@ -192,11 +203,13 @@ export function extractComponents() {
     list.sort((a, b) => (b.required - a.required) || a.name.localeCompare(b.name));
     let element = [...inherits].find((e) => e !== "element") ?? (inherits.size ? "element" : null);
     if (element === "element") element = rootElement(decl.getSourceFile(), name) ?? "element";
+    // React Native: props spread from View / Pressable / TextInput / Text (`Omit<ViewProps, …> & {…}`)
+    if (!element && inheritedCount) element = nativeElement(decl.getSourceFile(), name);
 
     components.push({
       name,
       group: groups.get(name),
-      file: relative(ui, decl.getSourceFile().fileName).replace(/\\/g, "/"),
+      file: relative(root, decl.getSourceFile().fileName).replace(/\\/g, "/"),
       description: jsdoc(symbol, checker),
       refTarget: /forwardRef/.test(ts.isVariableDeclaration(decl) ? decl.initializer?.getText().slice(0, 40) ?? "" : ""),
       props: list,
@@ -210,7 +223,7 @@ export function extractComponents() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const all = extractComponents();
+  const all = extractComponents(process.argv.includes("--native") ? { root: nativeRoot } : {});
   for (const c of all) {
     console.log(`${c.group.padEnd(26)} ${c.name.padEnd(18)} ${String(c.props.length).padStart(3)} props${c.inherits ? ` + <${c.inherits}> (${c.inheritedCount})` : ""}${c.description ? "" : "  (no description)"}`);
   }

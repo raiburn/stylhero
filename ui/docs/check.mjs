@@ -1,6 +1,7 @@
-// Opens every component page of the built site in headless Chrome and checks that
-// its live example renders with no errors, that pages fit a phone screen, and that
-// axe finds no WCAG 2.1 A/AA problems in light or dark mode.
+// Opens every component page of the built site (web and React Native) in headless
+// Chrome and checks that its live example renders with no errors (web pages; the
+// native ones show code), that pages fit a phone screen, and that axe finds no
+// WCAG 2.1 A/AA problems in light or dark mode.
 //   npm run site && node docs/check.mjs [--shots]   (part of npm run test:docs)
 import puppeteer from "puppeteer-core";
 import { readdirSync } from "node:fs";
@@ -10,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ui = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = join(ui, "site", "components");
+const site = join(ui, "site");
 const shots = process.argv.includes("--shots");
 const shotDir = join(ui, "playground", "screenshots", "docs");
 if (shots) await mkdir(shotDir, { recursive: true });
@@ -43,15 +44,16 @@ page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${
 // pages load Google Fonts; nothing else should hit the network
 page.on("requestfailed", (r) => { if (!r.url().startsWith("https://fonts.")) problems.push(`failed: ${r.url()}`); });
 
-const files = readdirSync(dir).filter((f) => f.endsWith(".html")).sort();
+const files = ["components", "native"].flatMap((d) => readdirSync(join(site, d)).filter((f) => f.endsWith(".html")).sort().map((f) => `${d}/${f}`));
 let failed = 0;
 const fail = (file, msg) => { failed++; console.log(`FAIL  ${file}: ${msg}`); };
 
 for (const file of files) {
   problems = [];
   await page.setViewport({ width: 1280, height: 900 });
-  await page.goto(pathToFileURL(join(dir, file)).href, { waitUntil: "load" });
-  if (file !== "index.html") {
+  await page.goto(pathToFileURL(join(site, file)).href, { waitUntil: "load" });
+  const live = !!(await page.$("#example-root"));
+  if (!file.endsWith("/index.html") && live) {
     const result = await page.waitForFunction(() => {
       const m = document.getElementById("example-root");
       return m?.dataset.ready && m.childElementCount ? true : null;
@@ -59,6 +61,8 @@ for (const file of files) {
     if (result) fail(file, result);
     const bad = await page.$eval("#example-root", (m) => (m.textContent.includes("This example failed") || m.textContent.includes("No example for") ? m.textContent.slice(0, 160) : null));
     if (bad) fail(file, bad);
+  }
+  if (!file.endsWith("/index.html")) {
     const rows = await page.$$eval(".docs-props tbody tr", (r) => r.length);
     const noProps = await page.$eval("#props", (h) => h.parentElement.textContent.includes("No props of its own") || h.parentElement.textContent.includes("Every <svg>") || h.parentElement.textContent.includes("svg"));
     if (!rows && !noProps) fail(file, "empty props table");
@@ -68,10 +72,10 @@ for (const file of files) {
   await page.setViewport({ width: 375, height: 800 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 0) fail(file, `${overflow}px wider than a 375px screen`);
-  if (shots && /^(index|button|combobox|data-grid|date-picker|tabs)\.html$/.test(file)) {
-    await page.screenshot({ path: join(shotDir, file.replace(".html", "-375.png")), fullPage: false });
+  if (shots && /^(components\/(index|button|combobox|data-grid|date-picker|tabs)|native\/(index|slider))\.html$/.test(file)) {
+    await page.screenshot({ path: join(shotDir, file.replace("/", "-").replace(".html", "-375.png")), fullPage: false });
     await page.setViewport({ width: 1280, height: 900 });
-    await page.screenshot({ path: join(shotDir, file.replace(".html", "-1280.png")), fullPage: false });
+    await page.screenshot({ path: join(shotDir, file.replace("/", "-").replace(".html", "-1280.png")), fullPage: false });
   }
   for (const p of problems) fail(file, p);
 }
