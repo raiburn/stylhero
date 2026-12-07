@@ -2,7 +2,7 @@ import { createRef, useState, type ComponentRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, TextInput } from "react-native";
 import { NumberInput, Select, Slider, Textarea } from "../src";
-import { clampNumber, formatNumber, parseNumber } from "../src/components/NumberInput";
+import { clampNumber, formatNumber, mentionsRange, parseNumber } from "../src/components/NumberInput";
 import { snapToStep, valueAtPosition } from "../src/components/Slider";
 
 const RESOLUTIONS = [
@@ -124,6 +124,29 @@ describe("NumberInput", () => {
   it("says its range in the hint", async () => {
     await render(<Harness />);
     expect(screen.getByLabelText("Quantity").props.accessibilityHint).toBe("From 1 to 5");
+  });
+
+  it("doesn't repeat the range when the hint already says it", async () => {
+    const { rerender } = await render(
+      <NumberInput label="Budget" value={1500} onChange={() => {}} min={500} max={10000} hint="From $500 to $10,000" />
+    );
+    expect(screen.getByLabelText("Budget").props.accessibilityHint).toBe("From $500 to $10,000");
+    // a hint about something else still gets the range
+    await rerender(<NumberInput label="Budget" value={1500} onChange={() => {}} min={500} max={10000} hint="Before tax" />);
+    expect(screen.getByLabelText("Budget").props.accessibilityHint).toBe("Before tax. From 500 to 10000");
+    // an error replaces the hint, so the range comes back unless the error says it
+    await rerender(<NumberInput label="Budget" value={1500} onChange={() => {}} min={500} max={10000} hint="From $500 to $10,000" error="Too high" />);
+    expect(screen.getByLabelText("Budget").props.accessibilityHint).toBe("Too high. From 500 to 10000");
+  });
+
+  it("finds the limits in a hint's numbers", () => {
+    expect(mentionsRange("From $500 to $10,000", 500, 10000)).toBe(true);
+    expect(mentionsRange("From 1 to 50% of the price", 1, 50)).toBe(true);
+    expect(mentionsRange("Up to 10 items", 1, 10)).toBe(false);
+    expect(mentionsRange("At least 0.5 kg", 0.5)).toBe(true);
+    expect(mentionsRange("Between 10 and 100", 1, 100)).toBe(false);
+    expect(mentionsRange("De 500 a 10\u00a0000 $", 500, 10000)).toBe(true);
+    expect(mentionsRange("Any number")).toBe(false);
   });
 
   it("passes typed numbers through and clamps on blur", async () => {

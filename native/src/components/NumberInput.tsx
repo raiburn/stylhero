@@ -59,6 +59,15 @@ export function clampNumber(
   return Number(bounded.toFixed(precision));
 }
 
+/**
+ * Whether `text` already states the limits, e.g. "From $500 to $10,000" for
+ * 500 and 10000. Compares the numbers in it (thousands separators like "10,000" or "10 000" ignored).
+ */
+export function mentionsRange(text: string, min?: number, max?: number): boolean {
+  const numbers = (text.replace(/(\d)[,\s](?=\d{3}\b)/g, "$1").match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  return (min === undefined || numbers.includes(min)) && (max === undefined || numbers.includes(max)) && (min !== undefined || max !== undefined);
+}
+
 /** `n` with up to `precision` decimals, padded to at least `minDecimals` (1.5 → "1.50" for cents, 5 → "5" for percent). */
 export function formatNumber(n: number, precision: number, minDecimals: number): string {
   const [whole, fraction = ""] = n.toFixed(precision).split(".");
@@ -120,6 +129,9 @@ export function NumberInput({
         : max !== undefined
           ? `At most ${format(max)}`
           : undefined;
+  // the range is spoken after the hint or error, unless that text already says it
+  const message = error ?? hint;
+  const spokenHint = [message, message && mentionsRange(message, min, max) ? undefined : range].filter(Boolean).join(". ") || undefined;
   const decimals = precision > 0;
   const keyboardType = min !== undefined && min >= 0 ? (decimals ? "decimal-pad" : "number-pad") : "numbers-and-punctuation";
   const off = Boolean(disabled);
@@ -138,7 +150,7 @@ export function NumberInput({
       value={draft}
       keyboardType={keyboardType}
       inputMode={decimals ? "decimal" : "numeric"}
-      accessibilityHint={[error ?? hint, range].filter(Boolean).join(". ") || undefined}
+      accessibilityHint={spokenHint}
       onChangeText={(text) => {
         setDraft(text);
         const n = parseNumber(text);

@@ -14,6 +14,12 @@ New entries are generated with [Changesets](https://changesets.dev) (see
 
 ## Unreleased
 
+## 0.6.3 - 2026-12-06
+
+### Fixed
+
+- `NumberInput` no longer reads the range twice when its `hint` (or `error`) already states it, e.g. "From $500 to $10,000" with `min={500}` and `max={10000}`. A hint about something else still gets the range after it.
+
 ## 0.6.2 - 2026-12-02
 
 ### Added

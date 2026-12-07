@@ -47,7 +47,7 @@ export const notes = {
   Textarea: { a11y: [field, "With `maxLength`, the limit is in the hint; the visible \"12/200\" count isn't read on every keystroke."] },
   NumberInput: {
     gestures: [["Double-tap − or +", "Changes the value by `step` and reads the new value"]],
-    a11y: [field, "The buttons are named after the field (\"Increase Budget\") and are disabled at `min` and `max`.", "The allowed range is part of the hint. Typed values are kept within range when the field loses focus."],
+    a11y: [field, "The buttons are named after the field (\"Increase Budget\") and are disabled at `min` and `max`.", "The allowed range is read after the hint, unless the hint already states it (\"From $500 to $10,000\"). Typed values are kept within range when the field loses focus."],
   },
   Select: {
     gestures: [["Double-tap the field", "Opens the sheet of options"], ["Double-tap an option", "Chooses it, closes the sheet and returns focus to the field"]],
